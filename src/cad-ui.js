@@ -982,68 +982,178 @@ const SchulCAD = (function () {
     const ia = $('iAlign'); if (ia) ia.onclick = () => togglePop('popAlign', $('cAlign'));
   }
 
-  /* ---------------- Kritzeln: Zeichenfenster ---------------- */
+  /* ---------------- Kritzeln: eigener Zeichenbereich wie in Tinkercad ---------------- */
   function openScribble(initial) {
     return new Promise((resolve) => {
-      const MM = C.SCRIBBLE_MM;
-      let strokes = (initial || []).map(s => ({ t: s.t, w: s.w, pts: s.pts.slice() }));
-      let tool = 'pen', width = 4, cur = null;
-      const html = '<h2>Kritzeln</h2>' +
-        '<p class="muted">Zeichne von oben auf die Arbeitsebene. Aus deiner Zeichnung wird eine 3D-Form. 1 Kästchen = 10 mm.</p>' +
-        '<div class="scbar">' +
-          '<div class="seg sctools"><button data-t="pen" data-tip="scPen">✏️ Stift</button><button data-t="fill" data-tip="scFill">⬟ Füllen</button><button data-t="erase" data-tip="scErase">⌫ Radierer</button></div>' +
-          '<label class="scw" data-tip="scWidth">Dicke <b id="scWv">4 mm</b><input type="range" id="scW" min="1" max="12" step="0.5" value="4"></label>' +
-          '<button class="btn" id="scUndo" data-tip="scUndo">↶ Zurück</button><button class="btn" id="scClear" data-tip="scClear">Alles löschen</button>' +
-        '</div>' +
-        '<div class="scwrap"><canvas id="scBg"></canvas><canvas id="scCv"></canvas></div>' +
-        '<p class="muted" id="scInfo"></p>' +
-        '<div class="mbtns"><button class="btn" id="scNo">Abbrechen</button><button class="btn primary" id="scOk">Fertig – 3D-Form machen</button></div>';
-      SchulSettings.modal(html, (m, close) => {
-        m.classList.add('wide');
-        const bg = m.querySelector('#scBg'), cv2 = m.querySelector('#scCv'), wrap = m.querySelector('.scwrap');
-        const ctx = cv2.getContext('2d'), bctx = bg.getContext('2d');
-        let k = 4;
-        function size() {
-          const w = Math.min(520, wrap.clientWidth || 480), dpr = Math.min(2, window.devicePixelRatio || 1);
-          for (const c of [bg, cv2]) { c.style.width = w + 'px'; c.style.height = w + 'px'; c.width = Math.round(w * dpr); c.height = Math.round(w * dpr); }
-          k = cv2.width / MM;
-          wrap.style.height = w + 'px';
-          // Raster
-          bctx.fillStyle = '#ffffff'; bctx.fillRect(0, 0, bg.width, bg.height);
-          for (let v = 0; v <= MM; v += 5) {
-            bctx.strokeStyle = v % 50 === 0 ? '#7fa6c4' : v % 10 === 0 ? '#b5cde0' : '#e3edf5'; bctx.lineWidth = v % 10 === 0 ? 1.2 : 0.8;
-            bctx.beginPath(); bctx.moveTo(v * k, 0); bctx.lineTo(v * k, bg.height); bctx.moveTo(0, v * k); bctx.lineTo(bg.width, v * k); bctx.stroke();
-          }
-          bctx.fillStyle = '#7fa6c4'; bctx.font = Math.round(11 * dpr) + 'px system-ui'; bctx.fillText('10 mm', 10 * k + 3, 10 * k - 3);
-          bctx.strokeStyle = '#1f7ae0'; bctx.lineWidth = 2; bctx.beginPath(); bctx.moveTo(10 * k, 10 * k + 4); bctx.lineTo(20 * k, 10 * k + 4); bctx.stroke();
-          render();
+      const MM = C.SCRIBBLE_MM, COL = '#8e5bd1';
+      let strokes = (initial || []).map(x => ({ t: x.t, w: x.w, pts: x.pts.slice() }));
+      const undoSt = [], redoSt = [];
+      let tool = 'pen', width = 3, cur = null, view = { k: 4, ox: 0, oy: 0 }, pan = null;
+      const ws = document.createElement('div');
+      ws.className = 'scws'; ws.setAttribute('role', 'dialog'); ws.setAttribute('aria-label', 'Kritzeln');
+      const tb = (id, tip, label, icon) => '<button class="tb" id="' + id + '" data-tip="' + tip + '">' + icon + '<span>' + label + '</span></button>';
+      const ic = (d) => '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+      ws.innerHTML =
+        '<div class="scws-top"><b>Kritzeln</b><span class="muted" id="scHint"></span><span class="tspacer"></span><span class="scsize" id="scSize"></span>' +
+        '<button class="btn" id="scNo">Abbrechen</button><button class="btn primary" id="scOk">Fertig</button></div>' +
+        '<div class="scws-main" id="scMain"><canvas id="scBg"></canvas><canvas id="scCv"></canvas>' +
+        '<div class="scprev" data-tip="scPreview"><span>Vorschau</span><canvas id="scPrev" width="440" height="300"></canvas></div></div>' +
+        '<div class="scws-bar" role="toolbar" aria-label="Werkzeuge zum Kritzeln">' +
+          tb('scUndo', 'scUndo', 'Zurück', ic('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>')) +
+          tb('scRedo', 'scRedo', 'Vor', ic('<path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>')) +
+          '<span class="scsep"></span>' +
+          tb('scT_pen', 'scPen', 'Zeichnen', ic('<path d="M4 20c4-1 6-5 9-9s5-6 7-7"/><path d="M3 21l2-1"/>')) +
+          tb('scT_erase', 'scErase', 'Radieren', ic('<path d="M16 3l5 5-11 11H5l-2-2z"/><path d="M14 19h7"/>')) +
+          tb('scT_fill', 'scFill', 'Form zeichnen', ic('<path d="M5 15c-2-5 3-11 9-9s8 8 3 11-10 3-12-2z" fill="currentColor" opacity=".35"/><path d="M5 15c-2-5 3-11 9-9s8 8 3 11-10 3-12-2z"/>')) +
+          tb('scT_eraseFill', 'scEraseFill', 'Form radieren', ic('<path d="M5 15c-2-5 3-11 9-9s8 8 3 11-10 3-12-2z" stroke-dasharray="3 2"/><path d="M8 8l8 8M16 8l-8 8"/>')) +
+          '<span class="scsep"></span>' +
+          '<label class="scw" data-tip="scWidth">Dicke <b id="scWv">3 mm</b><input type="range" id="scW" min="1" max="15" step="0.5" value="3"></label>' +
+          '<span class="scsep"></span>' +
+          tb('scFit', 'scFit', 'Einpassen', ic('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')) +
+          tb('scClear', 'scClear', 'Alles löschen', ic('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')) +
+        '</div>';
+      $('cadView').appendChild(ws);
+      const bg = ws.querySelector('#scBg'), cvS = ws.querySelector('#scCv'), main = ws.querySelector('#scMain'), prev = ws.querySelector('#scPrev');
+      const ctx = cvS.getContext('2d'), bctx = bg.getContext('2d'), pctx = prev.getContext('2d');
+      let dpr = 1;
+      const toMM = (e) => { const r = cvS.getBoundingClientRect(); return [view.ox + (e.clientX - r.left) * dpr / view.k, view.oy + (e.clientY - r.top) * dpr / view.k]; };
+      function resize() {
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        const r = main.getBoundingClientRect();
+        for (const c of [bg, cvS]) { c.width = Math.max(1, Math.round(r.width * dpr)); c.height = Math.max(1, Math.round(r.height * dpr)); }
+        render();
+      }
+      function fit() {
+        const b = C.scribbleBounds(strokes) || { mnx: 40, mny: 40, mxx: 160, mxy: 160 };
+        const w = Math.max(40, b.mxx - b.mnx), h = Math.max(40, b.mxy - b.mny);
+        const k = Math.min(cvS.width / (w * 1.3), cvS.height / (h * 1.3));
+        view.k = Math.max(1, Math.min(40, k));
+        view.ox = (b.mnx + b.mxx) / 2 - cvS.width / view.k / 2; view.oy = (b.mny + b.mxy) / 2 - cvS.height / view.k / 2;
+        render();
+      }
+      function grid() {
+        const W = bg.width, H = bg.height, k = view.k;
+        bctx.setTransform(1, 0, 0, 1, 0, 0);
+        bctx.fillStyle = '#e4e9ee'; bctx.fillRect(0, 0, W, H);
+        bctx.setTransform(k, 0, 0, k, -view.ox * k, -view.oy * k);
+        bctx.fillStyle = '#ffffff'; bctx.fillRect(0, 0, MM, MM);
+        const step = k < 2.5 ? 10 : k < 8 ? 5 : 1;
+        for (let v = 0; v <= MM; v += step) {
+          const major = v % 10 === 0, big = v % 50 === 0;
+          bctx.strokeStyle = big ? '#7fa6c4' : major ? '#b5cde0' : '#e6eef5'; bctx.lineWidth = (big ? 1.4 : 1) / k;
+          bctx.beginPath(); bctx.moveTo(v, 0); bctx.lineTo(v, MM); bctx.moveTo(0, v); bctx.lineTo(MM, v); bctx.stroke();
         }
-        function render() {
-          ctx.clearRect(0, 0, cv2.width, cv2.height);
-          C.drawStrokes(ctx, cur ? strokes.concat([cur]) : strokes, k, '#8e5bd1');
-          let mnx = Infinity, mxx = -Infinity, mny = Infinity, mxy = -Infinity;
-          for (const s of strokes) { if (s.t === 'erase') continue; const r = s.t === 'fill' ? 0 : s.w / 2; for (let i = 0; i < s.pts.length; i += 2) { mnx = Math.min(mnx, s.pts[i] - r); mxx = Math.max(mxx, s.pts[i] + r); mny = Math.min(mny, s.pts[i + 1] - r); mxy = Math.max(mxy, s.pts[i + 1] + r); } }
-          m.querySelector('#scInfo').textContent = strokes.length ? 'Grösse ungefähr ' + Math.round(mxx - mnx) + ' × ' + Math.round(mxy - mny) + ' mm. Die Höhe stellst du danach ein.' : 'Noch leer. Wähle ein Werkzeug und zeichne mit gedrückter Maustaste.';
-          m.querySelector('#scOk').disabled = !strokes.some(s => s.t !== 'erase');
+        bctx.strokeStyle = '#7fa6c4'; bctx.lineWidth = 2 / k; bctx.strokeRect(0, 0, MM, MM);
+        bctx.setTransform(1, 0, 0, 1, 0, 0);
+        // Massstab: 10 mm
+        const px = 10 * k; bctx.strokeStyle = '#1d2733'; bctx.lineWidth = 3 * dpr;
+        bctx.beginPath(); bctx.moveTo(16 * dpr, H - 20 * dpr); bctx.lineTo(16 * dpr + px, H - 20 * dpr); bctx.stroke();
+        bctx.fillStyle = '#1d2733'; bctx.font = '700 ' + Math.round(12 * dpr) + 'px system-ui'; bctx.fillText('10 mm', 16 * dpr, H - 28 * dpr);
+      }
+      function render() {
+        grid();
+        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cvS.width, cvS.height);
+        ctx.setTransform(1, 0, 0, 1, -view.ox * view.k, -view.oy * view.k);
+        const all = cur ? strokes.concat([cur]) : strokes;
+        C.drawStrokes(ctx, all, view.k, COL);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        // Umriss der gerade gezeichneten Form
+        if (cur && (cur.t === 'fill' || cur.t === 'eraseFill')) {
+          ctx.setTransform(view.k, 0, 0, view.k, -view.ox * view.k, -view.oy * view.k);
+          ctx.strokeStyle = cur.t === 'fill' ? '#5a3590' : '#d14343'; ctx.lineWidth = 1.5 / view.k; ctx.setLineDash([4 / view.k, 3 / view.k]);
+          ctx.beginPath(); ctx.moveTo(cur.pts[0], cur.pts[1]); for (let i = 2; i < cur.pts.length; i += 2) ctx.lineTo(cur.pts[i], cur.pts[i + 1]); ctx.closePath(); ctx.stroke();
+          ctx.setLineDash([]); ctx.setTransform(1, 0, 0, 1, 0, 0);
         }
-        const pos = (e) => { const r = cv2.getBoundingClientRect(); return [Math.max(0, Math.min(MM, (e.clientX - r.left) / r.width * MM)), Math.max(0, Math.min(MM, (e.clientY - r.top) / r.height * MM))]; };
-        cv2.addEventListener('pointerdown', (e) => { cv2.setPointerCapture(e.pointerId); const p = pos(e); cur = { t: tool, w: width, pts: [p[0], p[1]] }; render(); });
-        cv2.addEventListener('pointermove', (e) => {
-          if (!cur) return; const p = pos(e), n = cur.pts.length;
-          if (Math.hypot(p[0] - cur.pts[n - 2], p[1] - cur.pts[n - 1]) > 0.4) { cur.pts.push(Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10); render(); }
-        });
-        const up = () => { if (cur) { if (cur.t !== 'fill' || cur.pts.length >= 6) strokes.push(cur); cur = null; render(); } };
-        cv2.addEventListener('pointerup', up); cv2.addEventListener('pointercancel', up);
-        const tools = m.querySelectorAll('.sctools button');
-        const syncT = () => tools.forEach(b => b.setAttribute('aria-pressed', b.dataset.t === tool));
-        tools.forEach(b => b.onclick = () => { tool = b.dataset.t; syncT(); }); syncT();
-        m.querySelector('#scW').oninput = (e) => { width = +e.target.value; m.querySelector('#scWv').textContent = width.toLocaleString('de-CH') + ' mm'; };
-        m.querySelector('#scUndo').onclick = () => { strokes.pop(); render(); };
-        m.querySelector('#scClear').onclick = () => { strokes = []; render(); };
-        m.querySelector('#scNo').onclick = () => { close(); resolve(null); };
-        m.querySelector('#scOk').onclick = () => { close(); resolve(strokes); };
-        requestAnimationFrame(size);
+        const b = C.scribbleBounds(strokes);
+        ws.querySelector('#scSize').textContent = b ? 'ca. ' + Math.round(b.mxx - b.mnx) + ' × ' + Math.round(b.mxy - b.mny) + ' mm' : '';
+        ws.querySelector('#scOk').disabled = !b;
+        ws.querySelector('#scUndo').disabled = !undoSt.length; ws.querySelector('#scRedo').disabled = !redoSt.length;
+        ws.querySelector('#scHint').textContent = {
+          pen: 'Zeichnen: Halte die Maustaste gedrückt und zeichne Linien.',
+          erase: 'Radieren: Fahre über Stellen, die weg sollen.',
+          fill: 'Form zeichnen: Fahre einmal rundherum. Die Fläche innen wird gefüllt.',
+          eraseFill: 'Form radieren: Fahre rundherum. Alles innen wird weggeschnitten, zum Beispiel für ein Loch.'
+        }[tool] + ' Mausrad = zoomen, rechte Maustaste = verschieben.';
+        preview();
+      }
+      /* Vorschau: die Zeichnung als ausgezogene Form, schräg von vorne */
+      let pT = 0;
+      function preview() {
+        clearTimeout(pT);
+        pT = setTimeout(() => {
+          const W = prev.width, H = prev.height;
+          pctx.setTransform(1, 0, 0, 1, 0, 0); pctx.clearRect(0, 0, W, H);
+          pctx.fillStyle = '#cfe6f5'; pctx.fillRect(0, 0, W, H);
+          const b = C.scribbleBounds(strokes); if (!b) { pctx.fillStyle = '#4a5868'; pctx.font = '22px system-ui'; pctx.textAlign = 'center'; pctx.fillText('Noch leer', W / 2, H / 2); return; }
+          const depth = 26, w = b.mxx - b.mnx, h = b.mxy - b.mny;
+          const k = Math.min((W - 60) / w, (H - 60 - depth) / (h * 0.75));
+          const m = document.createElement('canvas'); m.width = W; m.height = H;
+          const mc = m.getContext('2d');
+          mc.setTransform(k, 0, 0, k * 0.75, W / 2 - (b.mnx + w / 2) * k, H / 2 + depth / 2 - (b.mny + h / 2) * k * 0.75);
+          C.drawStrokes(mc, strokes, 1, '#000');
+          const tint = (col) => { const t = document.createElement('canvas'); t.width = W; t.height = H; const tc = t.getContext('2d'); tc.drawImage(m, 0, 0); tc.globalCompositeOperation = 'source-in'; tc.fillStyle = col; tc.fillRect(0, 0, W, H); return t; };
+          const side = tint('#5a3590'), top = tint(COL), shadow = tint('rgba(0,0,0,.18)');
+          pctx.drawImage(shadow, 6, 4);
+          for (let i = 0; i < depth; i++) pctx.drawImage(side, 0, -i);
+          pctx.drawImage(top, 0, -depth);
+        }, 60);
+      }
+      // Zeichnen
+      cvS.addEventListener('contextmenu', (e) => e.preventDefault());
+      cvS.addEventListener('pointerdown', (e) => {
+        cvS.setPointerCapture(e.pointerId); Tips.hide();
+        if (e.button === 1 || e.button === 2) { pan = { x: e.clientX, y: e.clientY, ox: view.ox, oy: view.oy }; return; }
+        const p = toMM(e); cur = { t: tool, w: width, pts: [+p[0].toFixed(2), +p[1].toFixed(2)] }; render();
       });
+      cvS.addEventListener('pointermove', (e) => {
+        if (pan) { view.ox = pan.ox - (e.clientX - pan.x) * dpr / view.k; view.oy = pan.oy - (e.clientY - pan.y) * dpr / view.k; render(); return; }
+        if (!cur) return;
+        const p = toMM(e), n = cur.pts.length;
+        if (Math.hypot(p[0] - cur.pts[n - 2], p[1] - cur.pts[n - 1]) > Math.max(0.15, 1.5 / view.k)) { cur.pts.push(+p[0].toFixed(2), +p[1].toFixed(2)); render(); }
+      });
+      const up = () => {
+        pan = null;
+        if (!cur) return;
+        const isFill = cur.t === 'fill' || cur.t === 'eraseFill';
+        if (!isFill || cur.pts.length >= 6) { undoSt.push(strokes.map(x => x)); redoSt.length = 0; strokes.push(cur); }
+        cur = null; render();
+      };
+      cvS.addEventListener('pointerup', up); cvS.addEventListener('pointercancel', up);
+      cvS.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const r = cvS.getBoundingClientRect(), mx = (e.clientX - r.left) * dpr, my = (e.clientY - r.top) * dpr;
+        const wx = view.ox + mx / view.k, wy = view.oy + my / view.k;
+        view.k = Math.max(1, Math.min(40, view.k * Math.exp(-e.deltaY * 0.0015)));
+        view.ox = wx - mx / view.k; view.oy = wy - my / view.k; render();
+      }, { passive: false });
+      // Werkzeuge
+      const tools = ['pen', 'erase', 'fill', 'eraseFill'];
+      const syncT = () => tools.forEach(t => { const b = ws.querySelector('#scT_' + t); b.classList.toggle('on', t === tool); b.setAttribute('aria-pressed', t === tool); });
+      tools.forEach(t => { ws.querySelector('#scT_' + t).onclick = () => { tool = t; syncT(); render(); }; }); syncT();
+      ws.querySelector('#scW').oninput = (e) => { width = +e.target.value; ws.querySelector('#scWv').textContent = width.toLocaleString('de-CH') + ' mm'; };
+      const undo2 = () => { if (!undoSt.length) return; redoSt.push(strokes); strokes = undoSt.pop(); render(); };
+      const redo2 = () => { if (!redoSt.length) return; undoSt.push(strokes); strokes = redoSt.pop(); render(); };
+      ws.querySelector('#scUndo').onclick = undo2; ws.querySelector('#scRedo').onclick = redo2;
+      ws.querySelector('#scFit').onclick = fit;
+      ws.querySelector('#scClear').onclick = () => { if (!strokes.length) return; undoSt.push(strokes); redoSt.length = 0; strokes = []; render(); };
+      const close = (val) => { ro.disconnect(); document.removeEventListener('keydown', keys, true); ws.remove(); Tips.hide(); resolve(val); };
+      ws.querySelector('#scNo').onclick = () => { if (strokes.length && !(initial && initial.length) && !confirm('Zeichnung verwerfen?')) return; close(null); };
+      ws.querySelector('#scOk').onclick = () => close(strokes);
+      function keys(e) {
+        if (e.target && e.target.tagName === 'INPUT' && e.target.type !== 'range') return;
+        const k = e.key.toLowerCase(), ctrl = e.ctrlKey || e.metaKey;
+        let used = true;
+        if (ctrl && k === 'z' && !e.shiftKey) undo2();
+        else if (ctrl && (k === 'y' || (k === 'z' && e.shiftKey))) redo2();
+        else if (k === 'f') fit();
+        else if (k === 'escape') ws.querySelector('#scNo').click();
+        else used = false;
+        if (used) { e.preventDefault(); e.stopPropagation(); }
+        else e.stopPropagation();
+      }
+      document.addEventListener('keydown', keys, true);
+      const ro = new ResizeObserver(resize); ro.observe(main);
+      requestAnimationFrame(() => { resize(); fit(); });
     });
   }
 
@@ -1095,7 +1205,7 @@ const SchulCAD = (function () {
   document.addEventListener('keydown', (e) => {
     if ($('cadView').hidden) return;
     const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
-    if (document.querySelector('.modal-back')) return;
+    if (document.querySelector('.modal-back') || document.querySelector('.scws')) return;
     const k = e.key.toLowerCase(), ctrl = e.ctrlKey || e.metaKey;
     const g = e.shiftKey ? st.grid * 10 : st.grid;
     let used = true;

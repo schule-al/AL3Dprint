@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an AL3Dprint. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [0.7.0] – 2026-11-26
+### Geändert (CAD-Software)
+- **Kritzeln funktioniert jetzt wie «Scribble» in Tinkercad:** Die Zeichnung öffnet sich als eigener, grosser Zeichenbereich statt als kleines Fenster.
+  - Werkzeugleiste unten: **Zurück**, **Vor**, **Zeichnen**, **Radieren**, **Form zeichnen** (Umriss wird gefüllt), **Form radieren** (alles innerhalb des Umrisses wird weggeschnitten, z. B. für ein Loch), **Dicke** (1–15 mm), **Einpassen** (Taste F), **Alles löschen**.
+  - **Vorschau** oben rechts zeigt laufend, wie die Form in 3D aussieht.
+  - Zeichenfläche 200 × 200 mm, Zoomen mit dem Mausrad, Verschieben mit der rechten Maustaste, Massstab 10 mm.
+  - Tastenkürzel Strg+Z / Strg+Y, Esc zum Abbrechen.
+- **Glatte Ränder:** Die 3D-Form folgt dem Umriss der Zeichnung statt Pixel-Treppen; Löcher werden sauber ausgespart.
+
+### Behoben
+- Flächen mit Löchern (Kritzeln, Text) wurden teilweise nicht geschlossen.
+
 ## [0.6.0] – 2026-11-26
 ### Hinzugefügt (CAD-Software)
 - **Kritzeln** (wie «Scribble» in Tinkercad): eigene Form von Hand zeichnen. Zeichenfenster mit Raster (1 Kästchen = 10 mm, Fläche 120 × 120 mm), Werkzeuge **Stift**, **Füllen** (Umriss wird gefüllt) und **Radierer** (auch für Löcher), Dicke 1–12 mm, Zurück, Alles löschen. Grösse wird beim Zeichnen angezeigt.
@@ -80,6 +92,7 @@ Alle wichtigen Änderungen an AL3Dprint. Format nach [Keep a Changelog](https://
 - Schichtvorschau, Druckzeit- und Filamentschätzung, Vorschaubild für den Druckerbildschirm
 - G-Code mit Start-/End-Befehlen aus den offiziellen Creality-Profilen; Korrektur des i7-Start-G-Codes (Düse fuhr ins Bett)
 
+[0.7.0]: https://github.com/mrprimeminister6/AL3Dprint/releases/tag/v0.7.0
 [0.6.0]: https://github.com/mrprimeminister6/AL3Dprint/releases/tag/v0.6.0
 [0.5.0]: https://github.com/mrprimeminister6/AL3Dprint/releases/tag/v0.5.0
 [0.4.0]: https://github.com/mrprimeminister6/AL3Dprint/releases/tag/v0.4.0

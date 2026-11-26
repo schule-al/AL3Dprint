@@ -202,21 +202,31 @@ const CadCore = (function () {
     const n = p.length, idx = [], out = [];
     for (let i = 0; i < n; i++) idx.push(i);
     const cr = (a, b, c) => (p[b][0] - p[a][0]) * (p[c][1] - p[a][1]) - (p[b][1] - p[a][1]) * (p[c][0] - p[a][0]);
+    const same = (q, a) => p[q][0] === p[a][0] && p[q][1] === p[a][1];
     const inside = (a, b, c, q) => cr(a, b, q) >= 0 && cr(b, c, q) >= 0 && cr(c, a, q) >= 0;
-    let guard = 0;
-    while (idx.length > 3 && guard++ < 10000) {
+    let guard = 0, start = 0;
+    while (idx.length > 3 && guard++ < 4 * n + 100) {
       let found = false;
-      for (let i = 0; i < idx.length; i++) {
+      for (let s2 = 0; s2 < idx.length; s2++) {
+        const i = (start + s2) % idx.length;
         const a = idx[(i + idx.length - 1) % idx.length], b = idx[i], c = idx[(i + 1) % idx.length];
         if (cr(a, b, c) <= 1e-12) continue;
         let ok = true;
-        for (const q of idx) { if (q === a || q === b || q === c) continue; if (inside(a, b, c, q)) { ok = false; break; } }
+        // Punkte mit gleicher Lage wie a, b, c (Brücken zu Löchern) blockieren nicht
+        for (const q of idx) { if (q === a || q === b || q === c || same(q, a) || same(q, b) || same(q, c)) continue; if (inside(a, b, c, q)) { ok = false; break; } }
         if (!ok) continue;
-        out.push([a, b, c]); idx.splice(i, 1); found = true; break;
+        out.push([a, b, c]); idx.splice(i, 1); start = i % Math.max(1, idx.length); found = true; break;
       }
-      if (!found) break;
+      if (!found) {
+        // Notlösung: entartete (gerade) Ecke entfernen, sonst die erste konvexe Ecke abschneiden
+        let k = idx.findIndex((b, i) => Math.abs(cr(idx[(i + idx.length - 1) % idx.length], b, idx[(i + 1) % idx.length])) <= 1e-12);
+        if (k >= 0) { idx.splice(k, 1); continue; }
+        k = idx.findIndex((b, i) => cr(idx[(i + idx.length - 1) % idx.length], b, idx[(i + 1) % idx.length]) > 0);
+        if (k < 0) break;
+        out.push([idx[(k + idx.length - 1) % idx.length], idx[k], idx[(k + 1) % idx.length]]); idx.splice(k, 1);
+      }
     }
-    if (idx.length === 3) out.push([idx[0], idx[1], idx[2]]);
+    if (idx.length === 3 && cr(idx[0], idx[1], idx[2]) > 0) out.push([idx[0], idx[1], idx[2]]);
     return out;
   }
   function extrude(poly) {
@@ -281,6 +291,11 @@ const CadCore = (function () {
     return t;
   }
 
+  function scribbleBounds(strokes) {
+    let mnx = Infinity, mny = Infinity, mxx = -Infinity, mxy = -Infinity;
+    for (const st of strokes || []) { if (st.t === 'erase' || st.t === 'eraseFill') continue; const r = st.t === 'fill' ? 0 : st.w / 2; for (let i = 0; i < st.pts.length; i += 2) { mnx = Math.min(mnx, st.pts[i] - r); mxx = Math.max(mxx, st.pts[i] + r); mny = Math.min(mny, st.pts[i + 1] - r); mxy = Math.max(mxy, st.pts[i + 1] + r); } }
+    return isFinite(mnx) ? { mnx, mny, mxx, mxy } : null;
+  }
   /* Pixelbild (1 = gefüllt) → geschlossener, ausgezogener Körper (z von -0.5 bis 0.5, Einheit = Pixel) */
   function gridTris(g, W2, minx, maxx, miny, maxy) {
     const at = (x, y) => (x >= minx && x <= maxx && y >= miny && y <= maxy) ? g[y * W2 + x] : 0;
@@ -337,36 +352,145 @@ const CadCore = (function () {
   }
 
   /* Kritzeln: Striche (in mm) auf ein Pixelbild zeichnen (2 Pixel pro mm) und ausziehen */
-  const SCRIBBLE_MM = 120, SCRIBBLE_PX = 2;
+  const SCRIBBLE_MM = 200, SCRIBBLE_PX = 4;
   function drawStrokes(ctx, strokes, k, color) {
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     for (const s of strokes || []) {
       const p = s.pts; if (!p || p.length < 2) continue;
-      ctx.globalCompositeOperation = s.t === 'erase' ? 'destination-out' : 'source-over';
+      const er = s.t === 'erase' || s.t === 'eraseFill';
+      ctx.globalCompositeOperation = er ? 'destination-out' : 'source-over';
       ctx.fillStyle = ctx.strokeStyle = color || '#000';
       ctx.beginPath(); ctx.moveTo(p[0] * k, p[1] * k);
       for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i] * k, p[i + 1] * k);
-      if (s.t === 'fill') { ctx.closePath(); ctx.fill(); ctx.lineWidth = 0.6 * k; ctx.stroke(); }
+      if (s.t === 'fill' || s.t === 'eraseFill') { ctx.closePath(); ctx.fill(); ctx.lineWidth = 0.6 * k; ctx.stroke(); }
       else { ctx.lineWidth = s.w * k; if (p.length === 2) { ctx.lineTo(p[0] * k + 0.01, p[1] * k); } ctx.stroke(); }
     }
     ctx.globalCompositeOperation = 'source-over';
   }
   function scribbleTris(strokes) {
     if (typeof document === 'undefined' || !strokes || !strokes.length) return boxTris();
-    const N = SCRIBBLE_MM * SCRIBBLE_PX;
-    const cv = document.createElement('canvas'); cv.width = N; cv.height = N;
+    // Grenzen der Zeichnung (nur dieser Ausschnitt wird gerastert)
+    let mnx = Infinity, mny = Infinity, mxx = -Infinity, mxy = -Infinity;
+    for (const st of strokes) { if (st.t === 'erase' || st.t === 'eraseFill') continue; const r = st.t === 'fill' ? 0.5 : st.w / 2 + 0.5; for (let i = 0; i < st.pts.length; i += 2) { mnx = Math.min(mnx, st.pts[i] - r); mxx = Math.max(mxx, st.pts[i] + r); mny = Math.min(mny, st.pts[i + 1] - r); mxy = Math.max(mxy, st.pts[i + 1] + r); } }
+    if (!isFinite(mnx)) return boxTris();
+    const K = SCRIBBLE_PX, pad = 2;
+    const W = Math.ceil((mxx - mnx) * K) + pad * 2, H = Math.ceil((mxy - mny) * K) + pad * 2;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const ctx = cv.getContext('2d', { willReadFrequently: true });
-    drawStrokes(ctx, strokes, SCRIBBLE_PX);
-    const img = ctx.getImageData(0, 0, N, N).data;
-    const g = new Uint8Array(N * N);
-    let minx = N, maxx = -1, miny = N, maxy = -1;
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      if (img[(y * N + x) * 4 + 3] > 110) { g[y * N + x] = 1; if (x < minx) minx = x; if (x > maxx) maxx = x; if (y < miny) miny = y; if (y > maxy) maxy = y; }
+    ctx.translate(pad - mnx * K, pad - mny * K);
+    drawStrokes(ctx, strokes, K);
+    const img = ctx.getImageData(0, 0, W, H).data;
+    // Feld aus der Deckkraft (geglättet durch die Kantenglättung des Canvas)
+    const F = new Float32Array(W * H);
+    for (let i = 0; i < W * H; i++) F[i] = img[i * 4 + 3] / 255;
+    const loops = marchLoops(F, W, H, 0.5);
+    // Pixel → mm, Bildzeilen nach unten → y nach oben
+    const polys = loops.map(lp => simplify(lp.map(([x, y]) => [mnx + (x - pad) / K, -(mny + (y - pad) / K)]), 0.06)).filter(p => p.length >= 3 && Math.abs(polyArea(p)) > 0.3);
+    if (!polys.length) return boxTris();
+    // Verschachtelung: gerade Tiefe = Aussenrand, ungerade = Loch; Richtung danach festlegen
+    const depth = polys.map((p, i) => polys.reduce((n, q, j) => n + (j !== i && pointIn(p[0], q) ? 1 : 0), 0));
+    polys.forEach((p, i) => { const ccw = polyArea(p) > 0; if ((depth[i] % 2 === 0) !== ccw) p.reverse(); });
+    const outers = polys.filter((p, i) => depth[i] % 2 === 0), holes = polys.filter((p, i) => depth[i] % 2 === 1);
+    const out = [];
+    for (const outer of outers) {
+      const od = depth[polys.indexOf(outer)];
+      const mine = holes.filter(h => depth[polys.indexOf(h)] === od + 1 && pointIn(h[0], outer));
+      const merged = bridgeHoles(outer, mine.map(h => h.slice()));
+      for (const [i, j, k] of earcut(merged)) {
+        tri(out, [merged[i][0], merged[i][1], 0.5], [merged[j][0], merged[j][1], 0.5], [merged[k][0], merged[k][1], 0.5]);
+        tri(out, [merged[i][0], merged[i][1], -0.5], [merged[k][0], merged[k][1], -0.5], [merged[j][0], merged[j][1], -0.5]);
+      }
     }
-    if (maxx < 0) return boxTris();
-    const t = new Float32Array(gridTris(g, N, minx, maxx, miny, maxy));
-    for (let i = 0; i < t.length; i += 3) { t[i] /= SCRIBBLE_PX; t[i + 1] /= SCRIBBLE_PX; }
-    return t;
+    for (const p of polys) for (let i = 0; i < p.length; i++) {
+      const a = p[i], b = p[(i + 1) % p.length];
+      quadOut(out, [a[0], a[1], -0.5], [b[0], b[1], -0.5], [b[0], b[1], 0.5], [a[0], a[1], 0.5], [b[1] - a[1], -(b[0] - a[0]), 0]);
+    }
+    return new Float32Array(out);
+  }
+  /* Marching Squares auf einem Feld: geschlossene Umrisse (aussen gegen, Löcher im Uhrzeigersinn) */
+  function marchLoops(F, W, H, lv) {
+    const v = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? 0 : F[y * W + x];
+    const key = (x, y, e) => (y * (W + 2) + x) * 2 + e, pts = new Map(), next = new Map();
+    const P = (x, y, e) => { // e=0: waagrechte Kante (x,y)-(x+1,y), e=1: senkrechte (x,y)-(x,y+1)
+      const k = key(x + 1, y + 1, e); if (pts.has(k)) return k;
+      const a = v(x, y), b = e ? v(x, y + 1) : v(x + 1, y), t = (lv - a) / (b - a);
+      pts.set(k, e ? [x + 0.5, y + 0.5 + t] : [x + 0.5 + t, y + 0.5]); return k;
+    };
+    const seg = (a, b) => next.set(a, b);
+    for (let y = -1; y < H; y++) for (let x = -1; x < W; x++) {
+      const a = v(x, y) > lv, b = v(x + 1, y) > lv, c = v(x + 1, y + 1) > lv, d = v(x, y + 1) > lv;
+      const cs = (a ? 1 : 0) | (b ? 2 : 0) | (c ? 4 : 0) | (d ? 8 : 0);
+      if (cs === 0 || cs === 15) continue;
+      // Kanten: T=oben (y), R=rechts (x+1), B=unten (y+1), L=links (x); Bildkoordinaten (y nach unten)
+      const T = () => P(x, y, 0), R = () => P(x + 1, y, 1), B = () => P(x, y + 1, 0), L = () => P(x, y, 1);
+      const ctr = (v(x, y) + v(x + 1, y) + v(x + 1, y + 1) + v(x, y + 1)) / 4 > lv;
+      switch (cs) {
+        case 1: seg(L(), T()); break; case 2: seg(T(), R()); break; case 3: seg(L(), R()); break;
+        case 4: seg(R(), B()); break; case 6: seg(T(), B()); break; case 7: seg(L(), B()); break;
+        case 8: seg(B(), L()); break; case 9: seg(B(), T()); break; case 11: seg(B(), R()); break;
+        case 12: seg(R(), L()); break; case 13: seg(R(), T()); break; case 14: seg(T(), L()); break;
+        case 5: if (ctr) { seg(L(), B()); seg(R(), T()); } else { seg(L(), T()); seg(R(), B()); } break;
+        case 10: if (ctr) { seg(T(), L()); seg(B(), R()); } else { seg(T(), R()); seg(B(), L()); } break;
+      }
+    }
+    const loops = [], seen = new Set();
+    for (const s of next.keys()) {
+      if (seen.has(s)) continue;
+      const lp = []; let k = s, guard = 0;
+      while (k !== undefined && !seen.has(k) && guard++ < 1e6) { seen.add(k); lp.push(pts.get(k)); k = next.get(k); }
+      if (k === s && lp.length >= 3) loops.push(lp);
+    }
+    return loops;
+  }
+  function simplify(p, tol) {
+    if (p.length < 6) return p;
+    const keep = new Uint8Array(p.length); keep[0] = 1;
+    let far = 0, fd = -1; for (let i = 1; i < p.length; i++) { const d = (p[i][0] - p[0][0]) ** 2 + (p[i][1] - p[0][1]) ** 2; if (d > fd) { fd = d; far = i; } }
+    keep[far] = 1;
+    const st = [[0, far], [far, p.length]];
+    while (st.length) {
+      const [a, b] = st.pop(); if (b - a < 2) continue;
+      const A = p[a], Bp = p[b % p.length], dx = Bp[0] - A[0], dy = Bp[1] - A[1], L2 = dx * dx + dy * dy;
+      let md = -1, mi = -1;
+      for (let i = a + 1; i < b; i++) { const px = p[i][0] - A[0], py = p[i][1] - A[1]; const d = L2 < 1e-12 ? px * px + py * py : (px * dy - py * dx) ** 2 / L2; if (d > md) { md = d; mi = i; } }
+      if (md > tol * tol) { keep[mi] = 1; st.push([a, mi], [mi, b]); }
+    }
+    return p.filter((_, i) => keep[i]);
+  }
+  function pointIn(pt, poly) {
+    let c = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [xi, yi] = poly[i], [xj, yj] = poly[j];
+      if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  }
+  function segCross(a, b, c, d) {
+    const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+    const d1 = o(c, d, a), d2 = o(c, d, b), d3 = o(a, b, c), d4 = o(a, b, d);
+    return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+  }
+  /* Löcher über eine Brücke mit dem Aussenrand verbinden, damit earcut eine einzige Kontur bekommt */
+  function bridgeHoles(outer, holes) {
+    let poly = outer.slice();
+    holes.sort((h1, h2) => Math.max(...h2.map(p => p[0])) - Math.max(...h1.map(p => p[0])));
+    for (const h of holes) {
+      let hi = 0; for (let i = 1; i < h.length; i++) if (h[i][0] > h[hi][0]) hi = i;
+      const hp = h[hi];
+      let best = -1, bd = Infinity;
+      const edgesOk = (q) => {
+        for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length]; if (a === q || b === q) continue; if (segCross(hp, q, a, b)) return false; }
+        for (let i = 0; i < h.length; i++) { const a = h[i], b = h[(i + 1) % h.length]; if (a === hp || b === hp) continue; if (segCross(hp, q, a, b)) return false; }
+        return true;
+      };
+      const order = poly.map((q, i) => [i, (q[0] - hp[0]) ** 2 + (q[1] - hp[1]) ** 2]).sort((a, b) => a[1] - b[1]);
+      for (const [i] of order) { if (edgesOk(poly[i])) { best = i; break; } }
+      if (best < 0) best = order[0][0];
+      const ring = h.slice(hi).concat(h.slice(0, hi + 1));
+      poly = poly.slice(0, best + 1).concat(ring.map(p => p.slice()), [poly[best].slice()], poly.slice(best + 1));
+      void bd;
+    }
+    return poly;
   }
 
   function heartPoly() {
@@ -597,7 +721,7 @@ const CadCore = (function () {
   }
 
   return {
-    KINDS, drawStrokes, SCRIBBLE_MM, create, base, worldTris, worldBox, group, ungroup, cloneObj, serialize, deserialize, fromMesh, stlBinary,
+    KINDS, drawStrokes, SCRIBBLE_MM, scribbleBounds, create, base, worldTris, worldBox, group, ungroup, cloneObj, serialize, deserialize, fromMesh, stlBinary,
     baseFor, defaults, newId, bumpId, union, subtract, unionAll, signedVolume, bboxOf,
     m3mul, m3v, m3T, det3, rotAxis, cleanRot, I3, sub, dot, cross, len
   };
