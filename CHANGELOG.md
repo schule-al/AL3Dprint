@@ -1,0 +1,56 @@
+# Changelog
+
+Alle wichtigen Änderungen an AL3Dprint. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
+
+## [0.3.1] – 2026-11-26
+### Geändert
+- App heisst jetzt **AL3Dprint** (vorher «Schul-Slicer»): Titel, Logo, G-Code- und STL-Kopfzeilen, Name der Einstellungsdatei (`al3dprint-einstellungen.json`).
+- Gespeicherte Projekte und Einstellungen bleiben erhalten (interne Speicher-Schlüssel unverändert).
+
+### Hinzugefügt
+- Repository-Struktur mit `src/`, `build.py`, Tests, README, Lehrpersonen-Anleitung und diesem Changelog.
+
+## 0.3.0 – 2026-11-26
+### Hinzugefügt
+- **CAD-Software** (an Tinkercad angelehnt) im Reiter «1 · CAD-Software», klar getrennt vom Slicer:
+  - 13 Formen plus Loch-Würfel und Loch-Zylinder, Text als Form
+  - Körper/Loch, Farben, Gruppieren mit echtem Ausschneiden (CSG), Gruppierung lösen
+  - Ausrichten, Spiegeln, Ablegen, Kopie, Löschen, Rückgängig/Wiederholen, Raster, Tastenkürzel
+  - Griffe im 3D-Fenster für Grösse, Höhe und Drehung
+  - Projekt speichern/öffnen, STL importieren/exportieren, automatisches Zwischenspeichern
+  - «An den Slicer» übergibt das Objekt direkt
+- **Erklär-Tooltips** mit Vorher-/Nachher-Bild nach 3 Sekunden (einstellbar 1–6 s)
+- **Kontrast-Knopf** für Kinder, die schlecht sehen
+- **Einstellungen:** feste Speicherorte für Projekte und G-Code (File System Access API, Chrome/Edge), Einstellungsdatei speichern/laden
+- **Lehrpersonen-Bereich** mit Passwort: Mehrfarbendruck freischalten, Farben der CFS-Fächer, Passwort ändern
+- **Mehrfarbiger Druck (CFS, bis 4 Filamente)** – experimentell:
+  - Filament-Fach pro Form in der CAD-Software
+  - Hinweis an das Kind schon beim Planen
+  - Speichern des G-Codes nur mit Freigabe der Lehrperson
+  - Farbwechsel-G-Code nach den Creality-Profilen (K2: Firmware-Wechsel per T-Befehl; i7: Schneiden, Laden, 130 mm Spülen)
+- **Füllmuster:** Linien, Gitter, Dreiecke, Waben
+- **Haftrand für Stützen** (3 mm)
+- **Mehrere Objekte auf dem Druckbett:** weiteres Objekt, Kopie, Entfernen, Anordnen, Warnung bei Überlappung
+- Objekte im 3D-Fenster **verschieben** und an farbigen Bögen **drehen und kippen**
+
+### Geändert
+- **Stützen deutlich stabiler:** Rand um jede Stütze, Gitter in beide Richtungen, werden nach unten breiter, dichtes Dach
+- Druckeinstellungen: sechs Entscheidungen statt vier
+
+## 0.2.0 – 2026-11-26
+### Hinzugefügt
+- **Schritt-für-Schritt-Führung:** acht Schritte, der nächste öffnet sich erst nach dem vorherigen; erledigte Schritte mit Zusammenfassung und «ändern»
+- **Nichts ist vorgewählt:** Drucker und alle Druckeinstellungen müssen bei jedem neuen Objekt selbst gewählt werden
+- **Eigene Stützen** (Schritt 7): Klick auf die Unterseite setzt eine Stütze (Ø 3, 6 oder 10 mm), Klick auf die Stütze entfernt sie
+
+## 0.1.0 – 2026-11-26
+### Hinzugefügt
+- Erster offline Slicer für Creality K2 und SPARKX i7
+- STL/OBJ laden, Übungsbeispiele (Würfel, Brücke, Pilz, Überhang-Test, Buchstabe T)
+- Drehen, Fläche aufs Bett legen, Grösse ändern
+- **Überhang-Check** mit Fähnchen: grün bis 45°, gelb 45–60°, rot über 60°
+- Automatischer Support (rote oder rote + gelbe Stellen), Haftrand
+- Schichtvorschau, Druckzeit- und Filamentschätzung, Vorschaubild für den Druckerbildschirm
+- G-Code mit Start-/End-Befehlen aus den offiziellen Creality-Profilen; Korrektur des i7-Start-G-Codes (Düse fuhr ins Bett)
+
+[0.3.1]: https://github.com/mrprimeminister6/AL3Dprint/releases/tag/v0.3.1

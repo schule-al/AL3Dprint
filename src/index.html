@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AL3Dprint</title>
+<style>
+/* Layout: links ein Arbeitsblatt mit nummerierten Schritten, rechts das Druckbett als Bühne */
+:root {
+  --bg: #e9edf1;
+  --panel: #ffffff;
+  --panel-2: #f4f6f8;
+  --ink: #18222e;
+  --ink-2: #4a5868;
+  --line: #d3dae2;
+  --accent: #b9791a;        /* PEI-Gold der Druckplatte */
+  --accent-ink: #ffffff;
+  --accent-soft: #f6ead6;
+  --stage: #1d2733;
+  --stage-ink: #dfe6ee;
+  --ok: #2c9a4b;
+  --warn: #d9a514;
+  --bad: #d14343;
+  --bedc: #6f86a6;
+  --focus: #2f6fd6;
+  --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: ui-rounded, "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161d; --panel: #19212b; --panel-2: #202a36; --ink: #e6ebf1; --ink-2: #9fadbd; --line: #2e3a48;
+    --accent: #e0a14a; --accent-ink: #1a1307; --accent-soft: #3a2c16; --stage: #0d1218; --stage-ink: #dfe6ee;
+    --ok: #4cc36c; --warn: #f0c03a; --bad: #f06a6a; --bedc: #8ea4c4; --focus: #7aa7ff; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161d; --panel: #19212b; --panel-2: #202a36; --ink: #e6ebf1; --ink-2: #9fadbd; --line: #2e3a48;
+  --accent: #e0a14a; --accent-ink: #1a1307; --accent-soft: #3a2c16; --stage: #0d1218; --stage-ink: #dfe6ee;
+  --ok: #4cc36c; --warn: #f0c03a; --bad: #f06a6a; --bedc: #8ea4c4; --focus: #7aa7ff; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 var(--font); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.app { display: grid; grid-template-rows: auto 1fr; height: 100%; }
+
+/* Kopfzeile */
+.top { display: flex; align-items: center; gap: 18px; padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; font: 700 19px/1 var(--font-display); letter-spacing: .2px; }
+.brand svg { flex: none; }
+.tabs { display: flex; gap: 6px; }
+.tab { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--panel-2); padding: 7px 14px; border-radius: 999px; cursor: pointer; font-weight: 600; }
+.tab .tag { font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--ink-2); }
+.tab[aria-selected="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+.tab[aria-selected="true"] .tag { color: var(--accent); }
+.top .spacer { flex: 1; }
+.privacy { font-size: 13px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+
+/* Hauptbereich */
+.work { display: grid; grid-template-columns: minmax(320px, 400px) 1fr; min-height: 0; }
+.panel { overflow-y: auto; background: var(--panel); border-right: 1px solid var(--line); padding: 14px 16px 40px; display: flex; flex-direction: column; gap: 12px; }
+.step { border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; background: var(--panel); }
+.step h2 { margin: 0; display: flex; align-items: center; gap: 10px; font: 700 16px/1.2 var(--font-display); }
+.step h2 .n { width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-size: 14px; flex: none; }
+.step.done h2 .n { background: var(--accent); color: var(--accent-ink); }
+.step p { margin: 0; color: var(--ink-2); font-size: 14px; }
+.muted { color: var(--ink-2); font-size: 13px; }
+
+.drop { border: 2px dashed var(--line); border-radius: var(--r); padding: 14px; text-align: center; background: var(--panel-2); cursor: pointer; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.drop.over { border-color: var(--accent); background: var(--accent-soft); }
+.drop strong { font-size: 15px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--panel-2); border-radius: 999px; padding: 5px 11px; cursor: pointer; font-size: 13px; }
+.chip:hover { border-color: var(--accent); }
+.chip.active { background: var(--accent-soft); border-color: var(--accent); }
+
+.printers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pcard { border: 2px solid var(--line); border-radius: var(--r); padding: 10px; cursor: pointer; background: var(--panel-2); text-align: left; display: flex; flex-direction: column; gap: 2px; }
+.pcard b { font-size: 15px; }
+.pcard span { font-size: 12px; color: var(--ink-2); }
+.pcard[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); }
+
+.btnrow { display: flex; flex-wrap: wrap; gap: 6px; }
+.btn { border: 1px solid var(--line); background: var(--panel-2); border-radius: 8px; padding: 7px 12px; cursor: pointer; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover:not(:disabled) { border-color: var(--ink-2); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.on { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-size: 15px; padding: 10px 16px; }
+.btn.big { width: 100%; justify-content: center; }
+
+.field { display: grid; gap: 6px; }
+.field > label, .field > .lab { font-weight: 600; font-size: 14px; display: flex; justify-content: space-between; gap: 8px; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: var(--panel-2); padding: 7px 4px; cursor: pointer; font-size: 13px; font-weight: 600; border-left: 1px solid var(--line); }
+.seg button:first-child { border-left: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.seg button small { display: block; font-weight: 500; opacity: .75; font-size: 11px; }
+
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+.sizeline { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; font-size: 14px; gap: 8px; flex-wrap: wrap; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.pill.ok { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+.pill.bad { background: color-mix(in srgb, var(--bad) 18%, transparent); color: var(--bad); }
+
+.note { border-radius: 8px; padding: 8px 10px; font-size: 13px; background: var(--panel-2); border: 1px solid var(--line); }
+.note.warn { border-color: color-mix(in srgb, var(--warn) 60%, var(--line)); background: color-mix(in srgb, var(--warn) 12%, var(--panel)); }
+.note.bad { border-color: color-mix(in srgb, var(--bad) 60%, var(--line)); background: color-mix(in srgb, var(--bad) 10%, var(--panel)); }
+.note.good { border-color: color-mix(in srgb, var(--ok) 60%, var(--line)); background: color-mix(in srgb, var(--ok) 10%, var(--panel)); }
+
+.result ul { margin: 6px 0 0; padding-left: 18px; }
+.result li { margin: 2px 0; }
+
+.progress { height: 10px; background: var(--panel-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
+.progress > div { height: 100%; width: 0; background: var(--accent); transition: width .15s; }
+
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat { background: var(--panel-2); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 2px; }
+.stat b { font-size: 17px; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 11px; color: var(--ink-2); text-transform: uppercase; letter-spacing: .5px; }
+
+ol.usb { margin: 0; padding-left: 20px; font-size: 14px; display: grid; gap: 3px; }
+
+details.teacher { border: 1px solid var(--line); border-radius: var(--r); padding: 10px 14px; background: var(--panel-2); }
+details.teacher summary { cursor: pointer; font-weight: 700; }
+details.teacher table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; font-variant-numeric: tabular-nums; }
+details.teacher td { padding: 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+details.teacher td:first-child { color: var(--ink-2); padding-right: 10px; }
+details.teacher pre { font: 11px/1.4 var(--mono); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px; overflow-x: auto; max-height: 220px; }
+
+
+/* Schritt-für-Schritt */
+.guide { font-size: 13px; color: var(--ink-2); padding: 2px 2px 0; }
+.step h2 .head { all: unset; display: flex; align-items: center; gap: 10px; width: 100%; cursor: pointer; }
+.step h2 .head:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+.step h2 .ttl { flex: none; }
+.step h2 .sum { margin-left: auto; font: 500 12px/1.3 var(--font); color: var(--ink-2); text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.step .body { display: flex; flex-direction: column; gap: 10px; }
+.step:not(.open) .body { display: none; }
+.step:not(.open) { padding-bottom: 12px; }
+.step.open { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.step.locked { opacity: .5; }
+.step.locked h2 .head { cursor: not-allowed; }
+.step.done:not(.open) h2 .head::after { content: "ändern"; font: 600 12px/1 var(--font); color: var(--accent); margin-left: 8px; flex: none; }
+.step.done:not(.open) h2 .sum { margin-left: auto; }
+.field .lab .q { font-weight: 400; color: var(--ink-2); font-size: 12px; }
+
+/* Bühne */
+.stage { position: relative; background: var(--stage); min-height: 0; overflow: hidden; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#gl { cursor: grab; }
+#ov { pointer-events: none; }
+#gl.picking { cursor: crosshair; }
+.hud { position: absolute; display: flex; gap: 6px; flex-wrap: wrap; z-index: 2; }
+.hud.tl { top: 12px; left: 12px; }
+.hud.tr { top: 12px; right: 12px; }
+.hbtn { background: color-mix(in srgb, var(--stage) 70%, #ffffff 12%); color: var(--stage-ink); border: 1px solid color-mix(in srgb, var(--stage-ink) 25%, transparent); border-radius: 8px; padding: 6px 11px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.hbtn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.hbtn:disabled { opacity: .4; cursor: not-allowed; }
+.legend { position: absolute; left: 12px; bottom: 12px; z-index: 2; background: color-mix(in srgb, var(--stage) 82%, transparent); color: var(--stage-ink); border: 1px solid color-mix(in srgb, var(--stage-ink) 20%, transparent); border-radius: 10px; padding: 10px 12px; font-size: 13px; display: grid; gap: 5px; max-width: min(330px, calc(100% - 24px)); }
+.legend .row { display: grid; grid-template-columns: 14px 1fr; gap: 8px; align-items: start; }
+.legend .sw { width: 14px; height: 14px; border-radius: 3px; margin-top: 2px; }
+.legend b { font-weight: 700; }
+.layerbar { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 3; display: flex; align-items: center; gap: 10px; background: color-mix(in srgb, var(--stage) 85%, transparent); color: var(--stage-ink); border: 1px solid color-mix(in srgb, var(--stage-ink) 20%, transparent); border-radius: 10px; padding: 8px 12px; font-variant-numeric: tabular-nums; font-size: 13px; }
+.layerbar input { flex: 1; min-width: 80px; }
+.layerbar label { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.layerbar .lbl { min-width: 150px; }
+.stage .empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--stage-ink); opacity: .75; pointer-events: none; text-align: center; padding: 20px; z-index: 1; }
+.bedlabel { position: absolute; right: 14px; bottom: 14px; color: var(--stage-ink); opacity: .6; font-size: 12px; z-index: 1; pointer-events: none; }
+.toast { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; font-size: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.25); z-index: 5; max-width: calc(100% - 32px); }
+
+/* CAD-Bereich */
+
+@media (max-width: 860px) {
+  .work { grid-template-columns: 1fr; grid-template-rows: 55vh auto; }
+  .stage { order: -1; }
+  .panel { border-right: 0; overflow: visible; }
+  .app { height: auto; }
+  .privacy { display: none; }
+  .tabs { flex-wrap: wrap; min-width: 0; }
+  .tab { padding: 6px 10px; font-size: 13px; }
+  .top { gap: 10px; }
+  .hud.tr { top: 52px; left: 12px; right: auto; }
+  .layerbar { flex-wrap: wrap; }
+  .layerbar .lbl { min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .progress > div { transition: none; } }
+/*CADCSS*/
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="21" width="24" height="5" rx="1.5" fill="var(--accent)"/><rect x="8" y="16" width="14" height="3.5" rx="1" fill="var(--ink)"/><rect x="10" y="11" width="10" height="3.5" rx="1" fill="var(--ink)"/><path d="M15 2 L19 7 H11 Z" fill="var(--ink-2)"/></svg>
+      AL3Dprint
+    </div>
+    <div class="tabs" role="tablist" aria-label="Bereich">
+      <button class="tab" role="tab" id="tabCad" aria-selected="false"><span class="tag">1 · CAD-Software</span>Konstruieren</button>
+      <button class="tab" role="tab" id="tabSlicer" aria-selected="true"><span class="tag">2 · Slicer</span>Druck vorbereiten</button>
+    </div>
+    <div class="spacer"></div>
+    <button class="hdrbtn" id="contrastBtn" data-tip="contrast" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><span>Kontrast</span></button>
+    <button class="hdrbtn" id="settingsBtn" data-tip="settings"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Einstellungen</span></button>
+    <div class="privacy"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1 14-4-4 1.4-1.4L11 13.2l4.6-4.6L17 10l-6 6Z"/></svg>Läuft nur auf diesem Gerät · kein Internet, kein Konto</div>
+  </header>
+
+  <!-- ================= CAD ================= -->
+  <section class="cad" id="cadView" hidden>
+    <div class="ctool" role="toolbar" aria-label="Werkzeuge der CAD-Software">
+      <div class="tgroup"><button class="tb" id="cNew" data-tip="new"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg><span>Neu</span></button><button class="tb" id="cOpen" data-tip="open"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Öffnen</span></button><button class="tb" id="cSave" data-tip="save"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg><span>Speichern</span></button></div>
+      <div class="tgroup"><button class="tb" id="cUndo" data-tip="undo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><span>Zurück</span></button><button class="tb" id="cRedo" data-tip="redo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg><span>Vor</span></button></div>
+      <div class="tgroup"><button class="tb" id="cDup" data-tip="dup"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Kopie</span></button><button class="tb" id="cDel" data-tip="del"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Löschen</span></button></div>
+      <div class="tgroup"><button class="tb" id="cGroup" data-tip="group"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="10" height="10" rx="1"/><circle cx="15" cy="15" r="6"/></svg><span>Gruppieren</span></button><button class="tb" id="cUngroup" data-tip="ungroup"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="1"/><circle cx="17" cy="17" r="5"/><path d="M13 7h3M7 13v3" stroke-dasharray="2 2"/></svg><span>Lösen</span></button></div>
+      <div class="tgroup"><button class="tb" id="cAlign" data-tip="align"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v18"/><rect x="7" y="5" width="12" height="4" rx="1"/><rect x="7" y="15" width="7" height="4" rx="1"/></svg><span>Ausrichten</span></button><button class="tb" id="cMirror" data-tip="mirror"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18" stroke-dasharray="2 2"/><path d="M9 6 3 18h6zM15 6l6 12h-6z"/></svg><span>Spiegeln</span></button><button class="tb" id="cDrop" data-tip="drop"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10M8 9l4 4 4-4"/><path d="M3 20h18"/></svg><span>Ablegen</span></button></div>
+      <div class="tspacer"></div>
+      <input class="cname" id="cName" value="Mein Projekt" data-tip="name" aria-label="Projektname">
+      <div class="tgroup"><button class="tb" id="cStl" data-tip="stl"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><span>STL</span></button><button class="tb send" id="cSend" data-tip="send"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h16M4 14h16M4 10h10"/><path d="m16 5 4 4-4 4"/></svg><span>An den Slicer</span></button></div>
+    </div>
+    <div class="cmulti" id="cMultiNote" hidden>Mehrfarbig: Dein Projekt nutzt mehrere Filament-Fächer. Der Druck braucht am Schluss die Freigabe deiner Lehrperson.</div>
+    <div class="cmain">
+      <div class="cstage" id="cStage">
+        <canvas id="cgl"></canvas><canvas id="cov"></canvas>
+        <div class="cempty" id="cEmpty"><b>Deine Arbeitsebene ist leer.</b><span>Ziehe eine Form von rechts hierher oder klicke auf eine Form.</span></div>
+        <div class="cviews"><button class="tb sq" id="cHome" data-tip="home"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span></span></button><button class="tb sq" id="cFit" data-tip="fit"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span></span></button><button class="tb sq" id="cZin" data-tip="zin"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-5-5M8 11h6M11 8v6"/></svg><span></span></button><button class="tb sq" id="cZout" data-tip="zout"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-5-5M8 11h6"/></svg><span></span></button><button class="tb sq" id="cTop" data-tip="vtop"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="1"/><circle cx="12" cy="12" r="2"/></svg><span></span></button><button class="tb sq" id="cFront" data-tip="vfront"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><rect x="8" y="8" width="8" height="12"/></svg><span></span></button></div>
+        <div class="cinsp" id="cInsp" hidden></div>
+        <label class="csnap" data-tip="snap">Raster
+          <select id="cGrid"><option value="0.1">0,1 mm</option><option value="0.5">0,5 mm</option><option value="1" selected>1 mm</option><option value="2">2 mm</option><option value="5">5 mm</option><option value="10">10 mm</option></select>
+        </label>
+        <div class="chint" id="cHint"></div>
+        <div class="pop" id="popAlign" hidden>
+          <b>Ausrichten</b>
+          <div class="pgrid">
+            <span>Links–rechts</span><button data-al="0:min">◧ links</button><button data-al="0:mid">◫ Mitte</button><button data-al="0:max">◨ rechts</button>
+            <span>Vorne–hinten</span><button data-al="1:min">vorne</button><button data-al="1:mid">Mitte</button><button data-al="1:max">hinten</button>
+            <span>Unten–oben</span><button data-al="2:min">⬓ unten</button><button data-al="2:mid">Mitte</button><button data-al="2:max">⬒ oben</button>
+          </div>
+        </div>
+        <div class="pop" id="popMirror" hidden>
+          <b>Spiegeln</b>
+          <div class="prow"><button data-mi="0" class="rx">↔ links–rechts</button><button data-mi="1" class="ry">↕ vorne–hinten</button><button data-mi="2" class="rz">⇅ oben–unten</button></div>
+        </div>
+        <div class="cbusy" id="cBusy" hidden>Wird berechnet …</div>
+        <div class="toast" id="cToast" hidden></div>
+      </div>
+      <aside class="clib" aria-label="Formen">
+        <h3>Formen</h3>
+        <div class="tiles" id="cTiles"></div>
+        <h3>Löcher</h3>
+        <div class="tiles" id="cHoles"></div>
+        <p class="muted">Tipp: Lege ein Loch in einen Körper, markiere beide und klicke «Gruppieren».</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= SLICER ================= -->
+  <main class="work" id="slicerView">
+    <aside class="panel" aria-label="Schritte">
+      <div class="note warn" id="multiNote" hidden></div>
+      <div class="guide" id="guide">Arbeite Schritt für Schritt. Der nächste Schritt öffnet sich, sobald du den vorherigen erledigt hast.</div>
+
+      <section class="step" id="st1" data-n="1">
+        <h2><button class="head" data-open="1"><span class="n">1</span><span class="ttl">Objekt laden</span><span class="sum" id="sum1"></span></button></h2>
+        <div class="body">
+          <label class="drop" id="drop" for="file">
+            <strong>STL- oder OBJ-Datei hierher ziehen</strong>
+            <span class="muted">oder klicken zum Auswählen</span>
+          </label>
+          <input type="file" id="file" accept=".stl,.obj" hidden>
+          <div class="muted">Oder ein Beispiel zum Üben:</div>
+          <div class="chips" id="examples"></div>
+        </div>
+      </section>
+
+      <section class="step" id="st2" data-n="2">
+        <h2><button class="head" data-open="2"><span class="n">2</span><span class="ttl">Drucker wählen</span><span class="sum" id="sum2"></span></button></h2>
+        <div class="body">
+          <p>An welchem Drucker wirst du drucken? Schau nach, welcher frei ist.</p>
+          <div class="printers" role="radiogroup" aria-label="Drucker">
+            <button class="pcard" role="radio" id="pk2" data-p="k2" aria-checked="false"><b>Creality K2</b><span>Bauraum 260 × 260 × 260 mm</span></button>
+            <button class="pcard" role="radio" id="pi7" data-p="i7" aria-checked="false"><b>SPARKX i7</b><span>Bauraum 260 × 260 × 255 mm</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="step" id="st3" data-n="3">
+        <h2><button class="head" data-open="3"><span class="n">3</span><span class="ttl">Lage und Grösse</span><span class="sum" id="sum3"></span></button></h2>
+        <div class="body">
+          <p>Liegt dein Objekt gut auf dem Bett? Eine grosse, flache Seite unten hält am besten. Im 3D-Fenster kannst du das Objekt mit der Maus verschieben und an den farbigen Bögen drehen.</p>
+          <div class="chips" id="itemList" hidden></div>
+          <div class="btnrow">
+            <button class="btn" id="addObj" data-tip="sAdd">＋ Weiteres Objekt</button>
+            <button class="btn" id="dupObj" data-tip="sDup">Kopie</button>
+            <button class="btn" id="delObj" data-tip="sDel">Entfernen</button>
+            <button class="btn" id="arrange" data-tip="sArrange">Anordnen</button>
+          </div>
+          <input type="file" id="fileAdd" accept=".stl,.obj" hidden>
+          <div id="overlapNote"></div>
+          <div class="btnrow">
+            <button class="btn" id="rotX" title="90° um die rote X-Achse kippen">↻ kippen vorwärts</button>
+            <button class="btn" id="rotY" title="90° um die grüne Y-Achse kippen">↻ kippen seitwärts</button>
+            <button class="btn" id="rotZ" title="90° auf dem Bett drehen">↻ drehen</button>
+          </div>
+          <div class="btnrow">
+            <button class="btn" id="layFlat" aria-pressed="false">Fläche aufs Bett legen</button>
+            <button class="btn" id="resetT">Zurücksetzen</button>
+          </div>
+          <div class="field">
+            <div class="lab"><span>Grösse</span><span id="scaleVal">100 %</span></div>
+            <input type="range" id="scale" min="10" max="300" step="1" value="100" aria-label="Grösse in Prozent">
+            <div class="sizeline"><span id="sizeTxt">–</span><span id="fitPill"></span></div>
+          </div>
+          <button class="btn primary big" id="next3">Lage und Grösse passen – weiter</button>
+        </div>
+      </section>
+
+      <section class="step" id="st4" data-n="4">
+        <h2><button class="head" data-open="4"><span class="n">4</span><span class="ttl">Überhänge prüfen</span><span class="sum" id="sum4"></span></button></h2>
+        <div class="body">
+          <p>Wo hängt dein Objekt in der Luft? Überlege zuerst selbst und setze Fähnchen auf diese Stellen. Dann prüft das Programm.</p>
+          <div class="btnrow">
+            <button class="btn" id="pinMode" aria-pressed="false">⚑ Fähnchen setzen</button>
+            <button class="btn" id="pinClear">Fähnchen löschen</button>
+          </div>
+          <button class="btn primary big" id="checkBtn">Überhang-Check starten</button>
+          <div class="result" id="checkResult" hidden></div>
+          <button class="btn primary big" id="next4" disabled>Weiter zu den Einstellungen</button>
+        </div>
+      </section>
+
+      <section class="step" id="st5" data-n="5">
+        <h2><button class="head" data-open="5"><span class="n">5</span><span class="ttl">Druckeinstellungen</span><span class="sum" id="sum5"></span></button></h2>
+        <div class="body">
+          <p>Entscheide bei jeder Einstellung selbst. Erst wenn alle gewählt sind, geht es weiter.</p>
+          <div id="multiInfo"></div>
+          <div class="field">
+            <div class="lab">Qualität <span class="q">Wie fein sollen die Schichten sein?</span></div>
+            <div class="seg" data-key="quality">
+              <button data-v="fein">Fein<small>0,12 mm · langsam</small></button>
+              <button data-v="normal">Normal<small>0,20 mm</small></button>
+              <button data-v="schnell">Schnell<small>0,28 mm · gröber</small></button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="lab">Füllung innen <span class="q">Wie stabil muss es sein?</span></div>
+            <div class="seg" data-key="infill">
+              <button data-v="wenig">Wenig<small>10 % · leicht</small></button>
+              <button data-v="mittel">Mittel<small>20 %</small></button>
+              <button data-v="viel">Viel<small>40 % · stabil</small></button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="lab">Support (Stützen) <span class="q">Was hat dein Check gezeigt?</span></div>
+            <div class="seg" data-key="support">
+              <button data-v="0">Kein<small>aus</small></button>
+              <button data-v="1">Rote Stellen<small>automatisch</small></button>
+              <button data-v="2">Rot + Gelb<small>extra sicher</small></button>
+            </div>
+            <div id="supportHint"></div>
+          </div>
+          <div class="field">
+            <div class="lab">Füllmuster <span class="q">Wie soll es innen aussehen?</span></div>
+            <div class="seg" data-key="pattern">
+              <button data-v="linien" data-tip="pLinien">Linien<small>schnell</small></button>
+              <button data-v="gitter" data-tip="pGitter">Gitter<small>stabil</small></button>
+              <button data-v="dreiecke" data-tip="pDreiecke">Dreiecke<small>sehr stabil</small></button>
+              <button data-v="waben" data-tip="pWaben">Waben<small>leicht + stabil</small></button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="lab">Haftrand (Brim) <span class="q">Steht es sicher?</span></div>
+            <div class="seg" data-key="brim">
+              <button data-v="0">Aus</button>
+              <button data-v="1">Ein<small>hält besser</small></button>
+            </div>
+            <div id="brimHint"></div>
+          </div>
+          <div class="field">
+            <div class="lab">Haftrand für Stützen <span class="q">Kippen die Stützen um?</span></div>
+            <div class="seg" data-key="supportBrim">
+              <button data-v="0" data-tip="sbOff">Aus</button>
+              <button data-v="1" data-tip="sbOn">Ein<small>Stützen stehen fester</small></button>
+            </div>
+          </div>
+          <p class="muted">Material: PLA. Temperaturen und alles Weitere sind für die Schuldrucker fest eingestellt.</p>
+          <button class="btn primary big" id="next5" disabled>Alles gewählt – weiter</button>
+        </div>
+      </section>
+
+      <section class="step" id="st6" data-n="6">
+        <h2><button class="head" data-open="6"><span class="n">6</span><span class="ttl">Slicen</span><span class="sum" id="sum6"></span></button></h2>
+        <div class="body">
+          <p>Jetzt schneidet das Programm dein Objekt in Schichten. Danach kannst du jede Schicht ansehen.</p>
+          <button class="btn primary big" id="sliceBtn" disabled>Slicen</button>
+          <div id="progWrap" hidden><div class="progress"><div id="progBar"></div></div><div class="muted" id="progTxt"></div></div>
+        </div>
+      </section>
+
+      <section class="step" id="st7" data-n="7">
+        <h2><button class="head" data-open="7"><span class="n">7</span><span class="ttl">Stützen kontrollieren</span><span class="sum" id="sum7"></span></button></h2>
+        <div class="body">
+          <p>Schau dir die Schichten an (Regler unten). Die hellgrauen Linien sind Stützen. Fehlt irgendwo eine? Dann setze selbst eine Stütze.</p>
+          <div class="field">
+            <div class="lab">Grösse der Stütze</div>
+            <div class="seg" id="supSize">
+              <button data-v="1.5">Dünn<small>Ø 3 mm</small></button>
+              <button data-v="3">Mittel<small>Ø 6 mm</small></button>
+              <button data-v="5">Dick<small>Ø 10 mm</small></button>
+            </div>
+          </div>
+          <div class="btnrow">
+            <button class="btn" id="supMode" aria-pressed="false">✚ Stütze setzen</button>
+            <button class="btn" id="supUndo">Letzte entfernen</button>
+            <button class="btn" id="supClear">Alle entfernen</button>
+          </div>
+          <p class="muted" id="supInfo">Klicke unter eine Stelle, die in der Luft hängt. Tipp: Ansicht «Unten» wählen. Ein Klick auf eine Stütze entfernt sie wieder.</p>
+          <button class="btn primary big" id="reslice" hidden>Mit meinen Stützen neu slicen</button>
+          <button class="btn primary big" id="next7">Stützen passen – weiter</button>
+        </div>
+      </section>
+
+      <section class="step" id="st8" data-n="8">
+        <h2><button class="head" data-open="8"><span class="n">8</span><span class="ttl">Speichern und drucken</span><span class="sum" id="sum8"></span></button></h2>
+        <div class="body">
+          <div class="stats">
+            <div class="stat"><b id="sTime">–</b><span>Druckzeit ca.</span></div>
+            <div class="stat"><b id="sGram">–</b><span>Filament</span></div>
+            <div class="stat"><b id="sLayers">–</b><span>Schichten</span></div>
+          </div>
+          <div id="toolStats"></div>
+          <button class="btn primary big" id="saveBtn">G-Code speichern</button>
+          <div class="note">
+            <b>So kommt die Datei zum Drucker</b>
+            <ol class="usb" id="usbSteps"></ol>
+          </div>
+        </div>
+      </section>
+
+      <details class="teacher" id="teacher">
+        <summary>Für Lehrpersonen: feste Einstellungen</summary>
+        <div id="teacherBody"></div>
+      </details>
+    </aside>
+
+    <section class="stage" id="stage">
+      <canvas id="gl"></canvas>
+      <canvas id="ov"></canvas>
+      <div class="empty" id="emptyMsg">Lade links ein Objekt oder wähle ein Beispiel.</div>
+      <div class="hud tl">
+        <button class="hbtn" id="vModel" aria-pressed="true">Modell</button>
+        <button class="hbtn" id="vLayers" aria-pressed="false" disabled>Schichten ansehen</button>
+      </div>
+      <div class="hud tr">
+        <button class="hbtn" id="vFront">Vorne</button>
+        <button class="hbtn" id="vTop">Oben</button>
+        <button class="hbtn" id="vBottom">Unten</button>
+        <button class="hbtn" id="vIso">3D</button>
+      </div>
+      <div class="legend" id="legend" hidden></div>
+      <div class="layerbar" id="layerbar" hidden>
+        <button class="hbtn" id="play" aria-label="Schichten abspielen">▶</button>
+        <input type="range" id="layer" min="1" max="1" value="1" aria-label="Schicht">
+        <span class="lbl" id="layerLbl"></span>
+        <label><input type="checkbox" id="onlyLayer"> nur diese</label>
+      </div>
+      <div class="bedlabel" id="bedLabel"></div>
+      <div class="toast" id="toast" hidden></div>
+    </section>
+  </main>
+</div>
+
+<script id="engine-src">/*ENGINE*/</script>
+<script>/*SHAPES*/</script>
+<script>/*SETTINGS*/</script>
+<script>/*TIPS*/</script>
+<script>/*CADCORE*/</script>
+<script>/*APP*/</script>
+<script>/*CADUI*/</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+# AL3Dprint
+
+Kindgerechte 3D-Druck-App für die Schule: **CAD-Software** zum Konstruieren und **Slicer** zum Vorbereiten des Drucks in einer einzigen HTML-Datei. Gemacht für die Creality-Drucker **K2** und **SPARKX i7**.
+
+- Läuft komplett **offline** im Browser (Chrome oder Edge empfohlen)
+- **Kein Konto, keine Cloud, keine Netzwerkverbindung zum Drucker**: Datenschutzfreundlich, alles bleibt auf dem Schulcomputer
+- Der fertige G-Code kommt per **USB-Stick** zum Drucker
+
+> **Status:** Version 0.3.1, im Browser getestet, **noch nicht auf den echten Druckern geprüft**. Bitte vor dem Einsatz in der Klasse einen Probedruck pro Drucker machen (siehe [Lehrpersonen-Anleitung](docs/LEHRPERSONEN.md)).
+
+## Schnellstart
+
+1. [`dist/AL3Dprint.html`](dist/AL3Dprint.html) herunterladen und auf den Schulcomputer kopieren.
+2. Doppelklick: Die Datei öffnet sich im Browser.
+3. Fertig. Es braucht keine Installation.
+
+## Was die App kann
+
+### 1 · CAD-Software (an Tinkercad angelehnt)
+- **Formen:** Würfel, Zylinder, Kugel, Halbkugel, Kegel, Pyramide, Dach, Keil, Ring, Rohr, Stern, Herz, Text sowie Loch-Würfel und Loch-Zylinder
+- **Werkzeuge:** Körper/Loch, 13 Farben, Gruppieren (Löcher werden ausgeschnitten), Gruppierung lösen, Ausrichten, Spiegeln, Ablegen, Kopie, Löschen, Rückgängig/Wiederholen, Raster 0,1 bis 10 mm
+- **Griffe im 3D-Fenster:** Grösse ändern, anheben, drehen (in 15°-Schritten, mit Shift in 1°-Schritten)
+- **Dateien:** Projekte speichern und öffnen (`.schulcad`), STL importieren und exportieren, automatisches Zwischenspeichern
+- **«An den Slicer»** übergibt das Objekt direkt in den Slicer
+- **Hilfe beim Darüberfahren:** Name nach 0,6 s, Erklärung mit Bild nach 3 s
+
+### 2 · Slicer – acht Schritte, einer nach dem anderen
+1. Objekt laden (STL/OBJ, aus der CAD-Software oder ein Übungsbeispiel)
+2. Drucker wählen
+3. Lage und Grösse: drehen, kippen, Fläche aufs Bett legen, skalieren, mehrere Objekte verschieben und anordnen
+4. Überhänge prüfen: zuerst selbst Fähnchen setzen, dann färbt der Check grün / gelb / rot
+5. Druckeinstellungen – nichts ist vorgewählt, die Kinder entscheiden selbst:
+   Qualität, Füllung, Füllmuster (Linien, Gitter, Dreiecke, Waben), Support, Haftrand, Haftrand für Stützen
+6. Slicen und Schichten ansehen
+7. Stützen kontrollieren und eigene Stützen setzen
+8. G-Code speichern, mit USB-Anleitung für den jeweiligen Drucker
+
+### Für alle
+- **Kontrast-Knopf:** Schwarz-Weiss, kräftige Rahmen, grössere Schrift
+- **Einstellungen:** feste Speicherorte (z. B. direkt der USB-Stick, nur Chrome/Edge), Einstellungsdatei zum Übertragen auf andere Computer
+- **Mehrfarbiger Druck (CFS, bis 4 Farben):** nur nach Freischaltung durch eine Lehrperson. Kinder sehen den Hinweis schon beim Planen. Ein mehrfarbiger G-Code lässt sich nur mit dem Passwort der Lehrperson speichern.
+
+## Für Lehrpersonen
+Siehe [docs/LEHRPERSONEN.md](docs/LEHRPERSONEN.md): Passwort, Freischaltung Mehrfarbendruck, feste Druckeinstellungen, Probedruck, bekannte Grenzen.
+
+## Entwicklung
+
+```
+src/            Quelldateien
+  index.html    Seitengerüst und Grund-CSS (mit Platzhaltern für die Skripte)
+  engine.js     Slicing-Engine und G-Code (läuft auch im Web Worker)
+  shapes.js     Übungsbeispiele des Slicers
+  settings.js   Einstellungen, Speicherorte, Kontrast, Lehrpersonen-Bereich
+  tips.js       Erklär-Tooltips mit Bildern
+  cad-core.js   CAD-Formen, CSG (Löcher/Gruppieren), Transformationen
+  cad-ui.js     CAD-Oberfläche
+  app.js        Slicer-Oberfläche
+  cad.css       Stile für CAD, Tooltips, Dialoge und Kontrastmodus
+build.py        baut dist/AL3Dprint.html
+tests/run.js    Schnelltests (Engine, Support, Füllmuster, CSG, Mehrfarbig)
+dist/           fertige Einzeldatei
+```
+
+```bash
+python3 build.py      # dist/AL3Dprint.html neu bauen
+node tests/run.js     # Tests ausführen
+```
+
+Keine externen Bibliotheken, keine Abhängigkeiten. Nach jeder Änderung in `src/` neu bauen und `dist/AL3Dprint.html` mit einchecken.
+
+## Quellen
+- Start-, End- und Farbwechsel-G-Code: offizielle Creality-Profile in [OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer/tree/main/resources/profiles/Creality/machine)
+- Korrektur SPARKX i7 Start-G-Code: [OrcaSlicer Issue #15201](https://github.com/OrcaSlicer/OrcaSlicer/issues/15201)
+- USB-Druck SPARKX i7: [Creality Wiki](https://wiki.creality.com/en/sparkx/i7/usb-drive-printing)
+- CSG-Verfahren nach Evan Wallace (csg.js)
+
+Änderungen: siehe [CHANGELOG.md](CHANGELOG.md).
