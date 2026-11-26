@@ -25,6 +25,10 @@
 .csnap { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; font-size: 13px; font-weight: 600; }
 .csnap select { border: 1px solid var(--line); border-radius: 6px; background: var(--panel-2); padding: 2px 4px; }
 .chint { position: absolute; left: 70px; right: 160px; bottom: 10px; font-size: 13px; color: var(--ink-2); background: color-mix(in srgb, var(--panel) 88%, transparent); border-radius: 8px; padding: 6px 10px; pointer-events: none; }
+.ctotal { position: absolute; left: 70px; bottom: 50px; font-size: 13px; font-weight: 700; background: color-mix(in srgb, var(--panel) 92%, transparent); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; pointer-events: none; font-variant-numeric: tabular-nums; }
+.cmclear { position: absolute; left: 70px; top: 10px; }
+.tb.on { background: var(--accent-soft); border-color: var(--accent); }
+:root[data-contrast="high"] .tb.on { background: #ffff00; border-color: #000; }
 .cbusy { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); background: var(--ink); color: var(--panel); padding: 10px 16px; border-radius: 10px; font-weight: 700; }
 .clib { border-left: 1px solid var(--line); background: var(--panel); overflow-y: auto; padding: 10px; }
 .clib h3 { margin: 4px 2px 8px; font: 700 13px/1 var(--font); text-transform: uppercase; letter-spacing: .6px; color: var(--ink-2); }

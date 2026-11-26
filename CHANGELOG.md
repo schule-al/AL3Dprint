@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an AL3Dprint. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [0.5.0] – 2026-11-26
+### Hinzugefügt (CAD-Software)
+- **Magnet** (Standard: an): Formen rasten beim Verschieben an Kanten und Mitten anderer Formen ein (rote Hilfslinie). Zieht man eine Form über eine andere, setzt sie sich oben darauf.
+- **Messen** (Taste R): Abstand zwischen zwei Punkten in mm, mit Teilstrecken links–rechts, vorne–hinten, oben–unten. Ecken und Kantenmitten rasten ein. Messungen bleiben stehen, bis man sie löscht.
+- **Masslinien:** Die ausgewählte Form zeigt immer Breite (B), Tiefe (T) und Höhe (H) in mm, dazu «schwebt … mm» oder «liegt auf …».
+- **Grösse beim Darüberfahren:** Name und Masse jeder Form erscheinen, wenn man mit der Maus darüberfährt.
+- **Ganzes Projekt:** Gesamtgrösse aller Formen unten links.
+- **Massstab:** zeigt, wie lang 10 oder 25 mm gerade auf dem Bildschirm sind.
+- **Grössenvergleich:** ein 1-Franken-Stück (Ø 23,2 mm) neben dem Objekt, wird nicht gedruckt.
+
 ## [0.4.0] – 2026-11-26
 ### Hinzugefügt
 - **Startfenster «Wer arbeitet?»:** Vorname und Projektname sind Pflicht, bevor es losgeht. Auf einem geteilten Computer kann man am letzten Projekt weiterarbeiten oder neu beginnen.
@@ -64,5 +74,6 @@ Alle wichtigen Änderungen an AL3Dprint. Format nach [Keep a Changelog](https://
 - Schichtvorschau, Druckzeit- und Filamentschätzung, Vorschaubild für den Druckerbildschirm
 - G-Code mit Start-/End-Befehlen aus den offiziellen Creality-Profilen; Korrektur des i7-Start-G-Codes (Düse fuhr ins Bett)
 
+[0.5.0]: https://github.com/mrprimeminister6/AL3Dprint/releases/tag/v0.5.0
 [0.4.0]: https://github.com/mrprimeminister6/AL3Dprint/releases/tag/v0.4.0
 [0.3.1]: https://github.com/mrprimeminister6/AL3Dprint/releases/tag/v0.3.1

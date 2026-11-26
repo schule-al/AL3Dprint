@@ -10,8 +10,10 @@ const SchulCAD = (function () {
 
   const st = {
     objs: [], sel: new Set(), grid: 1, name: 'Mein Projekt',
-    hist: [], fut: [], clip: null, dirty: true
+    hist: [], fut: [], clip: null, dirty: true,
+    magnet: true, dims: true, coin: false, measures: []
   };
+  let measureMode = false, measureA = null, measureHover = null, hoverObj = null, guides = [];
 
   /* ---------------- Historie ---------------- */
   function snap() { return st.objs.map(C.cloneObj); }
@@ -146,9 +148,10 @@ const SchulCAD = (function () {
     const den = a * c - b * b; if (Math.abs(den) < 1e-12) return 0;
     return (a * e - b * dd) / den;
   }
-  function pickObj(clientX, clientY) {
-    const R = ray(clientX, clientY); let best = Infinity, hit = null, hp = null;
+  function pickObj(clientX, clientY, exclude) {
+    const R = ray(clientX, clientY); let best = Infinity, hit = null, hp = null, hn = null;
     for (const o of st.objs) {
+      if (exclude && exclude.has(o.id)) continue;
       const b = box(o);
       // grober Test mit dem Quader
       const t = o._tris;
@@ -158,12 +161,13 @@ const SchulCAD = (function () {
         const iv = 1 / det, tv = [R.o[0] - t[i], R.o[1] - t[i + 1], R.o[2] - t[i + 2]];
         const u = C.dot(tv, p) * iv; if (u < 0 || u > 1) continue;
         const q = C.cross(tv, e1), v = C.dot(R.d, q) * iv; if (v < 0 || u + v > 1) continue;
-        const tt = C.dot(e2, q) * iv; if (tt > 0 && tt < best) { best = tt; hit = o; }
+        const tt = C.dot(e2, q) * iv; if (tt > 0 && tt < best) { best = tt; hit = o; hn = C.cross(e1, e2); }
       }
       void b;
     }
     if (hit) hp = [R.o[0] + R.d[0] * best, R.o[1] + R.d[1] * best, R.o[2] + R.d[2] * best];
-    return hit ? { o: hit, p: hp } : null;
+    if (hn) { const l = C.len(hn) || 1; hn = [hn[0] / l, hn[1] / l, hn[2] / l]; }
+    return hit ? { o: hit, p: hp, n: hn } : null;
   }
 
   function theme() {
@@ -224,6 +228,15 @@ const SchulCAD = (function () {
     gl.depthMask(true); gl.disable(gl.BLEND);
     gl.disableVertexAttribArray(LM.aN);
 
+    // Grössenvergleich: 1-Franken-Stück (wird nicht gedruckt)
+    if (st.coin) {
+      const cp = coinPos();
+      if (!coinBuf.buf) { const t = C.baseFor('cyl', { sides: 48 }).tris; const n = t.length / 9, d = new Float32Array(n * 18); for (let i = 0; i < n; i++) { const b = i * 9; const u = [t[b + 3] - t[b], t[b + 4] - t[b + 1], t[b + 5] - t[b + 2]], v = [t[b + 6] - t[b], t[b + 7] - t[b + 1], t[b + 8] - t[b + 2]], nn = C.cross(u, v), l = C.len(nn) || 1; for (let k = 0; k < 3; k++) { const o2 = i * 18 + k * 6; d[o2] = t[b + k * 3]; d[o2 + 1] = t[b + k * 3 + 1]; d[o2 + 2] = t[b + k * 3 + 2]; d[o2 + 3] = nn[0] / l; d[o2 + 4] = nn[1] / l; d[o2 + 5] = nn[2] / l; } } coinBuf.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, coinBuf.buf); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); coinBuf.n = n * 3; }
+      const M = new Float32Array([COIN.d, 0, 0, 0, 0, COIN.d, 0, 0, 0, 0, COIN.h, 0, cp[0], cp[1], COIN.h / 2, 1]);
+      gl.useProgram(pMesh); gl.uniformMatrix4fv(LM.uM, false, VP); gl.uniformMatrix4fv(LM.uW, false, M); gl.uniform1f(LM.uL, 1);
+      gl.uniform4f(LM.uC, 0.78, 0.78, 0.8, 1); bindObj(coinBuf); gl.drawArrays(gl.TRIANGLES, 0, coinBuf.n);
+      gl.disableVertexAttribArray(LM.aN); gl.uniformMatrix4fv(LM.uW, false, ID);
+    }
     // Auswahl-Rahmen
     gl.useProgram(pLine); gl.uniformMatrix4fv(LL.uM, false, VP); gl.uniform4fv(LL.uC, th.sel);
     gl.disable(gl.DEPTH_TEST);
@@ -302,6 +315,27 @@ const SchulCAD = (function () {
         }
       }
     }
+    // Masslinien der Auswahl
+    if (st.dims && s.length && !(drag && (drag.mode === 'orbit' || drag.mode === 'pan'))) drawDims(selBox(s), dpr, hc);
+    // Hilfslinien des Magnets
+    for (const g of guides) {
+      const a = project(g.a), b = project(g.b); if (!a || !b) continue;
+      octx.strokeStyle = '#e8483b'; octx.lineWidth = 1.5 * dpr; octx.setLineDash([5 * dpr, 4 * dpr]);
+      octx.beginPath(); octx.moveTo(a[0], a[1]); octx.lineTo(b[0], b[1]); octx.stroke(); octx.setLineDash([]);
+    }
+    // Messungen
+    for (const m of st.measures) drawMeasure(m.a, m.b, dpr, hc, false);
+    if (measureMode && measureA && measureHover) drawMeasure(measureA, measureHover, dpr, hc, true);
+    if (measureMode && measureHover) { const p = project(measureHover); if (p) { octx.fillStyle = '#e8483b'; octx.beginPath(); octx.arc(p[0], p[1], 5 * dpr, 0, Math.PI * 2); octx.fill(); } }
+    // Name und Grösse beim Darüberfahren
+    if (hoverObj && !drag && !st.sel.has(hoverObj.id) && !measureMode) {
+      const b = box(hoverObj), p = project([(b.mn[0] + b.mx[0]) / 2, (b.mn[1] + b.mx[1]) / 2, b.mx[2]]);
+      if (p) pill(hoverObj.name + ': ' + fmt(b.mx[0] - b.mn[0]) + ' × ' + fmt(b.mx[1] - b.mn[1]) + ' × ' + fmt(b.mx[2] - b.mn[2]) + ' mm', p[0], p[1] - 22 * dpr, dpr, hc, true);
+    }
+    // Münze beschriften
+    if (st.coin) { const cp = coinPos(), p = project([cp[0], cp[1], COIN.h]); if (p) pill('1 Franken · Ø 23,2 mm', p[0], p[1] - 24 * dpr, dpr, hc, true); }
+    // Massstab
+    scaleBar(dpr, hc);
     // Auswahlrahmen mit Shift
     if (drag && drag.mode === 'rect') {
       octx.strokeStyle = '#1f7ae0'; octx.lineWidth = 1.5 * dpr; octx.setLineDash([6 * dpr, 4 * dpr]);
@@ -325,6 +359,130 @@ const SchulCAD = (function () {
     return best;
   }
 
+  /* ---------------- Masse, Messen, Münze ---------------- */
+  const COIN = { d: 23.2, h: 1.55 };
+  const coinBuf = { buf: null, n: 0 };
+  function coinPos() {
+    if (!st.objs.length) return [PC + 30, PC - 30];
+    const b = selBox(st.objs);
+    return [b.mx[0] + 6 + COIN.d / 2, b.mn[1] + COIN.d / 2];
+  }
+  function pill(text, x, y, dpr, hc, center) {
+    octx.font = '700 ' + Math.round((hc ? 15 : 12) * dpr) + 'px system-ui, sans-serif';
+    const w = octx.measureText(text).width + 12 * dpr, h = (hc ? 24 : 20) * dpr;
+    const x0 = center ? x - w / 2 : x;
+    octx.fillStyle = hc ? '#000' : 'rgba(255,255,255,.95)'; octx.strokeStyle = hc ? '#ff0' : 'rgba(29,39,51,.35)'; octx.lineWidth = 1 * dpr;
+    octx.beginPath(); if (octx.roundRect) octx.roundRect(x0, y - h / 2, w, h, 6 * dpr); else octx.rect(x0, y - h / 2, w, h); octx.fill(); octx.stroke();
+    octx.fillStyle = hc ? '#ff0' : '#1d2733'; octx.textBaseline = 'middle'; octx.textAlign = 'left'; octx.fillText(text, x0 + 6 * dpr, y + 0.5 * dpr);
+  }
+  function dimLine(a, b, label, dpr, hc, col) {
+    const p = project(a), q = project(b); if (!p || !q) return;
+    octx.strokeStyle = col; octx.fillStyle = col; octx.lineWidth = (hc ? 2.5 : 1.6) * dpr;
+    octx.beginPath(); octx.moveTo(p[0], p[1]); octx.lineTo(q[0], q[1]); octx.stroke();
+    const ang = Math.atan2(q[1] - p[1], q[0] - p[0]), L = 7 * dpr;
+    for (const [pt, s] of [[p, 1], [q, -1]]) {
+      octx.beginPath(); octx.moveTo(pt[0], pt[1]);
+      octx.lineTo(pt[0] + s * L * Math.cos(ang - 0.4), pt[1] + s * L * Math.sin(ang - 0.4));
+      octx.lineTo(pt[0] + s * L * Math.cos(ang + 0.4), pt[1] + s * L * Math.sin(ang + 0.4)); octx.closePath(); octx.fill();
+    }
+    pill(label, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, dpr, hc, true);
+  }
+  /* Breite, Tiefe, Höhe als Masslinien am Auswahl-Quader */
+  function drawDims(b, dpr, hc) {
+    const off = Math.max(3, Math.min(12, cam.d * 0.025));
+    const e = eye();
+    const yF = e[1] < (b.mn[1] + b.mx[1]) / 2 ? b.mn[1] - off : b.mx[1] + off;   // Seite zur Kamera
+    const xS = e[0] > (b.mn[0] + b.mx[0]) / 2 ? b.mx[0] + off : b.mn[0] - off;
+    const z0 = b.mn[2];
+    dimLine([b.mn[0], yF, z0], [b.mx[0], yF, z0], 'B ' + fmt(b.mx[0] - b.mn[0]) + ' mm', dpr, hc, hc ? '#000' : '#c0392b');
+    dimLine([xS, b.mn[1], z0], [xS, b.mx[1], z0], 'T ' + fmt(b.mx[1] - b.mn[1]) + ' mm', dpr, hc, hc ? '#000' : '#23843f');
+    dimLine([xS, yF, z0], [xS, yF, b.mx[2]], 'H ' + fmt(b.mx[2] - b.mn[2]) + ' mm', dpr, hc, hc ? '#000' : '#1f6fd0');
+    if (z0 > 0.05) {
+      const p = project([(b.mn[0] + b.mx[0]) / 2, (b.mn[1] + b.mx[1]) / 2, 0]), q = project([(b.mn[0] + b.mx[0]) / 2, (b.mn[1] + b.mx[1]) / 2, z0]);
+      if (p && q) {
+        octx.strokeStyle = hc ? '#000' : '#8e5bd1'; octx.lineWidth = 1.5 * dpr; octx.setLineDash([4 * dpr, 3 * dpr]);
+        octx.beginPath(); octx.moveTo(p[0], p[1]); octx.lineTo(q[0], q[1]); octx.stroke(); octx.setLineDash([]);
+        const ids = st.sel;
+        const base = st.objs.find(o => { if (ids.has(o.id)) return false; const c = box(o); return Math.abs(c.mx[2] - z0) < 0.05 && c.mn[0] < b.mx[0] && c.mx[0] > b.mn[0] && c.mn[1] < b.mx[1] && c.mx[1] > b.mn[1]; });
+        pill(base ? 'liegt auf ' + base.name + ' (' + fmt(z0) + ' mm hoch)' : 'schwebt ' + fmt(z0) + ' mm', (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, dpr, hc, true);
+      }
+    }
+  }
+  function drawMeasure(a, b, dpr, hc, live) {
+    const d = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    dimLine(a, b, fmt(d) + ' mm', dpr, hc, hc ? '#000' : (live ? '#e8483b' : '#d35400'));
+    const q = project(b), p = project(a);
+    if (p && q && !live) {
+      const parts = [];
+      if (Math.abs(b[0] - a[0]) > 0.05) parts.push('↔ ' + fmt(Math.abs(b[0] - a[0])));
+      if (Math.abs(b[1] - a[1]) > 0.05) parts.push('↕ ' + fmt(Math.abs(b[1] - a[1])));
+      if (Math.abs(b[2] - a[2]) > 0.05) parts.push('⇅ ' + fmt(Math.abs(b[2] - a[2])));
+      if (parts.length > 1) pill(parts.join('  '), (p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + 22 * dpr, dpr, hc, true);
+    }
+    for (const pt of [p, q]) if (pt) { octx.fillStyle = hc ? '#000' : '#d35400'; octx.beginPath(); octx.arc(pt[0], pt[1], 4 * dpr, 0, Math.PI * 2); octx.fill(); }
+  }
+  /* Massstab unten links: wie lang sind 10 mm auf dem Bildschirm */
+  function scaleBar(dpr, hc) {
+    const a = project(cam.t), b = project([cam.t[0] + 10, cam.t[1], cam.t[2]]), c = project([cam.t[0], cam.t[1] + 10, cam.t[2]]);
+    if (!a || !b || !c) return;
+    let px = Math.max(Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(c[0] - a[0], c[1] - a[1]));
+    let mm = 10;
+    while (px < 50 * dpr && mm < 100) { mm *= mm === 10 ? 2.5 : 2; px *= mm === 25 ? 2.5 : 2; }
+    while (px > 160 * dpr && mm > 1) { mm /= 2; px /= 2; }
+    const x = 70 * dpr, y = ov.height - 96 * dpr;
+    octx.strokeStyle = hc ? '#000' : '#1d2733'; octx.lineWidth = 3 * dpr;
+    octx.beginPath(); octx.moveTo(x, y - 6 * dpr); octx.lineTo(x, y); octx.lineTo(x + px, y); octx.lineTo(x + px, y - 6 * dpr); octx.stroke();
+    octx.font = '700 ' + Math.round(12 * dpr) + 'px system-ui, sans-serif'; octx.fillStyle = hc ? '#000' : '#1d2733'; octx.textAlign = 'center'; octx.textBaseline = 'bottom';
+    octx.fillText(fmt(mm) + ' mm (ungefähr)', x + px / 2, y - 8 * dpr); octx.textAlign = 'left';
+  }
+  /* Messpunkt: auf Objekt oder Ebene, rastet an Ecken und Kantenmitten ein */
+  function measurePoint(e) {
+    const r = cv.getBoundingClientRect(), dpr = cv.width / r.width, sx = (e.clientX - r.left) * dpr, sy = (e.clientY - r.top) * dpr;
+    let best = null, bd = 14 * dpr;
+    for (const o of st.objs) {
+      const b = box(o), xs = [b.mn[0], (b.mn[0] + b.mx[0]) / 2, b.mx[0]], ys = [b.mn[1], (b.mn[1] + b.mx[1]) / 2, b.mx[1]], zs = [b.mn[2], b.mx[2]];
+      for (const x of xs) for (const y of ys) for (const z of zs) { const p = project([x, y, z]); if (p) { const d = Math.hypot(p[0] - sx, p[1] - sy); if (d < bd) { bd = d; best = [x, y, z]; } } }
+    }
+    if (best) return best;
+    const hit = pickObj(e.clientX, e.clientY);
+    if (hit) return hit.p.map(v => Math.round(v * 10) / 10);
+    const p = rayPlaneZ(ray(e.clientX, e.clientY), 0);
+    return p ? [snapV(p[0]), snapV(p[1]), 0] : null;
+  }
+  function setMeasure(on) {
+    measureMode = on; measureA = null; measureHover = null;
+    $('cMeasure').classList.toggle('on', on); $('cMeasure').setAttribute('aria-pressed', on);
+    $('cMeasureClear').hidden = !st.measures.length && !on;
+    if (on) toast('Messen: Klicke auf zwei Punkte. Ecken und Kantenmitten rasten ein. Esc beendet das Messen.');
+    hint(); draw();
+  }
+  /* Magnet: an Kanten anderer Formen einrasten */
+  function magnetSnap(list, ddx, ddy) {
+    guides = [];
+    if (!st.magnet) return [ddx, ddy];
+    const ids = new Set(list.map(s => s.o.id));
+    const others = st.objs.filter(o => !ids.has(o.id)); if (!others.length) return [ddx, ddy];
+    const mb = selBox(list.map(s => s.o));
+    const thr = Math.max(0.8, cam.d * 0.006);
+    const res = [ddx, ddy];
+    for (const ax of [0, 1]) {
+      const mine = [mb.mn[ax], (mb.mn[ax] + mb.mx[ax]) / 2, mb.mx[ax]];
+      let bestD = thr, corr = 0, line = null;
+      for (const o of others) {
+        const b = box(o), theirs = [b.mn[ax], (b.mn[ax] + b.mx[ax]) / 2, b.mx[ax]];
+        for (const m of mine) for (const t of theirs) {
+          const d = t - m; if (Math.abs(d) < bestD) { bestD = Math.abs(d); corr = d; line = { v: t, b }; }
+        }
+      }
+      if (line) {
+        res[ax] += corr;
+        const o2 = 1 - ax, lo = Math.min(mb.mn[o2], line.b.mn[o2]) - 5, hi = Math.max(mb.mx[o2], line.b.mx[o2]) + 5;
+        guides.push(ax === 0 ? { a: [line.v, lo, 0.1], b: [line.v, hi, 0.1] } : { a: [lo, line.v, 0.1], b: [hi, line.v, 0.1] });
+      }
+    }
+    return res;
+  }
+
   /* ---------------- Maus ---------------- */
   let drag = null, hoverH = null;
   const ptrs = new Map();
@@ -336,6 +494,12 @@ const SchulCAD = (function () {
     if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; drag = { mode: 'pinch', d0: Math.hypot(a.x - b.x, a.y - b.y), cd: cam.d }; return; }
     const [sx, sy] = screenXY(e);
     if (e.button === 2 || e.button === 1) { drag = { mode: 'pan', x: e.clientX, y: e.clientY }; return; }
+    if (measureMode && e.button === 0) {
+      const p = measurePoint(e); if (!p) return;
+      if (!measureA) measureA = p;
+      else { st.measures.push({ a: measureA, b: p }); measureA = null; $('cMeasureClear').hidden = false; }
+      draw(); return;
+    }
     const h = handleAt(e.clientX, e.clientY);
     if (h) { startHandle(h, e); return; }
     const hit = pickObj(e.clientX, e.clientY);
@@ -343,7 +507,7 @@ const SchulCAD = (function () {
       if (e.shiftKey) { if (st.sel.has(hit.o.id)) st.sel.delete(hit.o.id); else st.sel.add(hit.o.id); refresh(); return; }
       if (!st.sel.has(hit.o.id)) { st.sel.clear(); st.sel.add(hit.o.id); refresh(); }
       const list = sel();
-      drag = { mode: 'move', z: hit.p[2], p0: hit.p, starts: list.map(o => ({ o, c: o.c.slice() })), moved: false, x: e.clientX, y: e.clientY };
+      drag = { mode: 'move', z: hit.p[2], p0: hit.p, starts: list.map(o => ({ o, c: o.c.slice() })), zmin0: selBox(list).mn[2], moved: false, x: e.clientX, y: e.clientY };
       begin();
       return;
     }
@@ -352,7 +516,10 @@ const SchulCAD = (function () {
   });
   cv.addEventListener('pointermove', (e) => {
     if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (!drag && measureMode) { measureHover = measurePoint(e); cv.style.cursor = 'crosshair'; draw(); return; }
     if (!drag) {
+      const ho = pickObj(e.clientX, e.clientY); const hoNew = ho ? ho.o : null;
+      if (hoNew !== hoverObj) { hoverObj = hoNew; draw(); }
       const h = handleAt(e.clientX, e.clientY);
       if (h !== hoverH) { hoverH = h; draw(); }
       cv.style.cursor = h ? (h.type === 'rot' ? 'grab' : h.type === 'lift' ? 'ns-resize' : 'nwse-resize') : (pickObj(e.clientX, e.clientY) ? 'move' : 'default');
@@ -375,8 +542,16 @@ const SchulCAD = (function () {
         const p = rayPlaneZ(ray(e.clientX, e.clientY), drag.z); if (!p) break;
         let ddx = snapV(p[0] - drag.p0[0]), ddy = snapV(p[1] - drag.p0[1]);
         if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 3) drag.moved = true;
-        for (const s of drag.starts) { s.o.c[0] = s.c[0] + ddx; s.o.c[1] = s.c[1] + ddy; invalidate(s.o); }
-        const [lx, ly] = screenXY(e); drag.lx = lx; drag.ly = ly; drag.label = '↔ ' + fmt(ddx) + ' mm   ↕ ' + fmt(ddy) + ' mm';
+        for (const s of drag.starts) { s.o.c[0] = s.c[0] + ddx; s.o.c[1] = s.c[1] + ddy; s.o.c[2] = s.c[2]; invalidate(s.o); }
+        [ddx, ddy] = magnetSnap(drag.starts, ddx, ddy);
+        // Magnet: auf andere Formen aufsetzen
+        let ddz = 0, onTop = '';
+        if (st.magnet) {
+          const under = pickObj(e.clientX, e.clientY, new Set(drag.starts.map(s => s.o.id)));
+          if (under && under.n && under.n[2] > 0.5) { ddz = under.p[2] - drag.zmin0; onTop = '   auf ' + under.o.name; }
+        }
+        for (const s of drag.starts) { s.o.c[0] = s.c[0] + ddx; s.o.c[1] = s.c[1] + ddy; s.o.c[2] = s.c[2] + ddz; invalidate(s.o); }
+        const [lx, ly] = screenXY(e); drag.lx = lx; drag.ly = ly; drag.label = '↔ ' + fmt(ddx) + ' mm   ↕ ' + fmt(ddy) + ' mm' + onTop;
         refreshInsp(); break;
       }
       case 'size': moveSize(e); break;
@@ -388,7 +563,8 @@ const SchulCAD = (function () {
   function finish(e) {
     ptrs.delete(e.pointerId);
     if (!drag) return;
-    const d = drag; drag = null;
+    const d = drag; drag = null; guides = [];
+    hint();
     if (d.mode === 'orbit' && d.moved < 4) { st.sel.clear(); refresh(); }
     if (d.mode === 'rect') {
       const x0 = Math.min(d.x0, d.x1), x1 = Math.max(d.x0, d.x1), y0 = Math.min(d.y0, d.y1), y1 = Math.max(d.y0, d.y1);
@@ -697,7 +873,9 @@ const SchulCAD = (function () {
   function meshAllDirty() { for (const o of st.objs) if (!o._tris) { o._box = null; o._vbo = null; } }
   function hint() {
     const s = sel(), h = $('cHint');
-    if (!st.objs.length) h.textContent = 'Ziehe eine Form von rechts auf die Arbeitsebene oder klicke darauf.';
+    if (st.objs.length) { const b = selBox(st.objs); $('cTotal').textContent = 'Ganzes Projekt: ' + fmt(b.mx[0] - b.mn[0]) + ' × ' + fmt(b.mx[1] - b.mn[1]) + ' × ' + fmt(b.mx[2] - b.mn[2]) + ' mm'; $('cTotal').hidden = false; } else $('cTotal').hidden = true;
+    if (measureMode) h.textContent = 'Messen: Klicke auf den ersten Punkt, dann auf den zweiten. Ecken und Kantenmitten rasten ein. Esc oder R beendet das Messen.';
+    else if (!st.objs.length) h.textContent = 'Ziehe eine Form von rechts auf die Arbeitsebene oder klicke darauf.';
     else if (!s.length) h.textContent = 'Klicke eine Form an, um sie zu bearbeiten. Ziehen auf dem leeren Feld dreht die Ansicht. Rechte Maustaste verschiebt die Ansicht.';
     else if (s.length === 1) h.textContent = 'Ziehe die Form zum Verschieben. Weisse Quadrate = Grösse, schwarzer Kegel = anheben, farbige Bögen = drehen. Shift + Klick wählt mehrere aus.';
     else h.textContent = s.length + ' Formen ausgewählt. Jetzt kannst du sie gruppieren, ausrichten oder gemeinsam verschieben.';
@@ -848,7 +1026,8 @@ const SchulCAD = (function () {
     else if (ctrl && k === 'g') doGroup();
     else if (ctrl && k === 's') saveProject();
     else if (k === 'delete' || k === 'backspace') del();
-    else if (k === 'escape') { st.sel.clear(); closePops(); refresh(); }
+    else if (k === 'escape') { if (measureMode) setMeasure(false); else { st.sel.clear(); closePops(); refresh(); } }
+    else if (k === 'r' && !ctrl) setMeasure(!measureMode);
     else if (k === 'h' && !ctrl) setHole(true);
     else if (k === 's' && !ctrl) setHole(false);
     else if (k === 'd' && !ctrl) dropDown();
@@ -881,6 +1060,12 @@ const SchulCAD = (function () {
     on('cNew', newProject); on('cOpen', openProject); on('cSave', saveProject);
     on('cUndo', undo); on('cRedo', redo); on('cDup', dup); on('cDel', del);
     on('cGroup', doGroup); on('cUngroup', doUngroup); on('cDrop', dropDown);
+    const tog = (id, key, msgOn, msgOff) => { const b = $(id); const sync = () => { b.classList.toggle('on', st[key]); b.setAttribute('aria-pressed', st[key]); }; sync(); b.onclick = () => { st[key] = !st[key]; sync(); toast(st[key] ? msgOn : msgOff); draw(); }; };
+    tog('cMagnet', 'magnet', 'Magnet an: Formen rasten an Kanten ein und setzen sich auf andere Formen.', 'Magnet aus: Formen bewegen sich frei im Raster.');
+    tog('cDims', 'dims', 'Masse werden angezeigt.', 'Masse ausgeblendet.');
+    tog('cCoin', 'coin', 'Zum Vergleich liegt ein 1-Franken-Stück neben deinem Objekt. Es wird nicht gedruckt.', 'Münze ausgeblendet.');
+    on('cMeasure', () => setMeasure(!measureMode));
+    on('cMeasureClear', () => { st.measures = []; setMeasure(false); toast('Messungen gelöscht.'); });
     on('cAlign', () => togglePop('popAlign', $('cAlign'))); on('cMirror', () => togglePop('popMirror', $('cMirror')));
     on('cStl', exportSTL); on('cSend', sendToSlicer);
     on('cHome', home); on('cFit', fitAll); on('cTop', viewTop); on('cFront', viewFront);
@@ -901,5 +1086,5 @@ const SchulCAD = (function () {
     setTimeout(startWho, 50);
   }
   init();
-  return { ensureWho, onShow: () => { resize(); draw(); }, state: st, addShape, doGroup, sel, select: (ids) => { st.sel = new Set(ids); refresh(); }, sendToSlicer, dropDown, setHole, rotate };
+  return { _client: (p) => { const q = project(p); const r = cv.getBoundingClientRect(), dpr = cv.width / r.width; return q ? [r.left + q[0] / dpr, r.top + q[1] / dpr] : null; }, ensureWho, onShow: () => { resize(); draw(); }, state: st, addShape, doGroup, sel, select: (ids) => { st.sel = new Set(ids); refresh(); }, sendToSlicer, dropDown, setHole, rotate };
 })();

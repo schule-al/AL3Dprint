@@ -6,7 +6,7 @@ Kindgerechte 3D-Druck-App für die Schule: **CAD-Software** zum Konstruieren und
 - **Kein Konto, keine Cloud, keine Netzwerkverbindung zum Drucker**: Datenschutzfreundlich, alles bleibt auf dem Schulcomputer
 - Der fertige G-Code kommt per **USB-Stick** zum Drucker
 
-> **Status:** Version 0.4.0, im Browser getestet, **noch nicht auf den echten Druckern geprüft**. Bitte vor dem Einsatz in der Klasse einen Probedruck pro Drucker machen (siehe [Lehrpersonen-Anleitung](docs/LEHRPERSONEN.md)).
+> **Status:** Version 0.5.0, im Browser getestet, **noch nicht auf den echten Druckern geprüft**. Bitte vor dem Einsatz in der Klasse einen Probedruck pro Drucker machen (siehe [Lehrpersonen-Anleitung](docs/LEHRPERSONEN.md)).
 
 ## Schnellstart
 
@@ -28,6 +28,8 @@ USB-Stick/
 ### 1 · CAD-Software (an Tinkercad angelehnt)
 - **Formen:** Würfel, Zylinder, Kugel, Halbkugel, Kegel, Pyramide, Dach, Keil, Ring, Rohr, Stern, Herz, Text sowie Loch-Würfel und Loch-Zylinder
 - **Werkzeuge:** Körper/Loch, 13 Farben, Gruppieren (Löcher werden ausgeschnitten), Gruppierung lösen, Ausrichten, Spiegeln, Ablegen, Kopie, Löschen, Rückgängig/Wiederholen, Raster 0,1 bis 10 mm
+- **Grössen immer sichtbar:** Masslinien (B, T, H), Grösse beim Darüberfahren, Gesamtgrösse, Massstab, 1-Franken-Stück zum Vergleich
+- **Magnet** (Einrasten an Kanten, Aufsetzen auf andere Formen) und **Messen** zwischen zwei Punkten
 - **Griffe im 3D-Fenster:** Grösse ändern, anheben, drehen (in 15°-Schritten, mit Shift in 1°-Schritten)
 - **Dateien:** Projekte speichern und öffnen (`.schulcad`), STL importieren und exportieren, automatisches Zwischenspeichern
 - **«An den Slicer»** übergibt das Objekt direkt in den Slicer
