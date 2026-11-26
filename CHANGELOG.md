@@ -2,6 +2,12 @@
 
 Alle wichtigen Änderungen an AL3Dprint. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [0.6.0] – 2026-11-26
+### Hinzugefügt (CAD-Software)
+- **Kritzeln** (wie «Scribble» in Tinkercad): eigene Form von Hand zeichnen. Zeichenfenster mit Raster (1 Kästchen = 10 mm, Fläche 120 × 120 mm), Werkzeuge **Stift**, **Füllen** (Umriss wird gefüllt) und **Radierer** (auch für Löcher), Dicke 1–12 mm, Zurück, Alles löschen. Grösse wird beim Zeichnen angezeigt.
+- Aus der Zeichnung entsteht eine 3D-Form (Höhe 5 mm, frei änderbar). Sie lässt sich wie jede Form skalieren, drehen, als Loch verwenden und gruppieren.
+- «Zeichnung bearbeiten» im Formfenster öffnet die Zeichnung wieder; Grösse und Lage bleiben erhalten.
+
 ## [0.5.0] – 2026-11-26
 ### Hinzugefügt (CAD-Software)
 - **Magnet** (Standard: an): Formen rasten beim Verschieben an Kanten und Mitten anderer Formen ein (rote Hilfslinie). Zieht man eine Form über eine andere, setzt sie sich oben darauf.
@@ -74,6 +80,7 @@ Alle wichtigen Änderungen an AL3Dprint. Format nach [Keep a Changelog](https://
 - Schichtvorschau, Druckzeit- und Filamentschätzung, Vorschaubild für den Druckerbildschirm
 - G-Code mit Start-/End-Befehlen aus den offiziellen Creality-Profilen; Korrektur des i7-Start-G-Codes (Düse fuhr ins Bett)
 
+[0.6.0]: https://github.com/mrprimeminister6/AL3Dprint/releases/tag/v0.6.0
 [0.5.0]: https://github.com/mrprimeminister6/AL3Dprint/releases/tag/v0.5.0
 [0.4.0]: https://github.com/mrprimeminister6/AL3Dprint/releases/tag/v0.4.0
 [0.3.1]: https://github.com/mrprimeminister6/AL3Dprint/releases/tag/v0.3.1

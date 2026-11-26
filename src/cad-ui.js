@@ -650,8 +650,14 @@ const SchulCAD = (function () {
   }
 
   /* ---------------- Befehle ---------------- */
+  async function addScribble(opts, at) {
+    const strokes = await openScribble([]);
+    if (!strokes || !strokes.length) return null;
+    return addShape('scribble', Object.assign({}, opts, { params: { strokes } }), at);
+  }
   function addShape(kind, opts, at) {
     opts = opts || {};
+    if (kind === 'scribble' && !(opts.params && opts.params.strokes && opts.params.strokes.length)) { addScribble(opts, at); return null; }
     const o = C.create(kind, Object.assign({ color: opts.color || COLORS[(st.objs.length * 5) % 9] }, opts));
     if (at) { o.c[0] = snapV(at[0]); o.c[1] = snapV(at[1]); }
     else {
@@ -905,7 +911,8 @@ const SchulCAD = (function () {
     if (!multi && o.kind !== 'group' && o.kind !== 'mesh' && C.KINDS[o.kind].params.length) {
       h += '<div class="ilab" data-tip="params">Form anpassen</div>';
       for (const p of C.KINDS[o.kind].params) {
-        if (p.type === 'text') h += '<label class="iparam">' + p.label + '<input type="text" maxlength="24" data-p="' + p.k + '" value="' + esc(String(o.params[p.k])) + '"></label>';
+        if (p.type === 'drawing') h += '<button class="btn" id="iScribble" data-tip="scEdit">✎ Zeichnung bearbeiten</button>';
+        else if (p.type === 'text') h += '<label class="iparam">' + p.label + '<input type="text" maxlength="24" data-p="' + p.k + '" value="' + esc(String(o.params[p.k])) + '"></label>';
         else h += '<label class="iparam" title="' + esc(p.tip) + '">' + p.label + ' <b data-pv="' + p.k + '">' + fmtP(o.params[p.k], p) + '</b><input type="range" min="' + p.min + '" max="' + p.max + '" step="' + p.step + '" data-p="' + p.k + '" value="' + o.params[p.k] + '"></label>';
       }
     }
@@ -947,6 +954,7 @@ const SchulCAD = (function () {
     $('cInsp').querySelectorAll('[data-rot]').forEach(b => b.onclick = () => rotate(+b.dataset.rot, 90));
     $('cInsp').querySelectorAll('[data-p]').forEach(inp => {
       const p = C.KINDS[o.kind].params.find(q => q.k === inp.dataset.p);
+      if (!p || p.type === 'drawing') return;
       const apply = () => {
         let v = p.type === 'text' ? inp.value : parseFloat(inp.value);
         if (p.type === 'text' && !v.trim()) return;
@@ -960,8 +968,83 @@ const SchulCAD = (function () {
       if (p.type === 'text') { inp.oninput = () => { if (!inp._b) { begin(); inp._b = 1; } apply(); }; inp.onchange = () => { inp._b = 0; end(); }; }
       else { inp.oninput = () => { if (!inp._b) { begin(); inp._b = 1; } apply(); }; inp.onchange = () => { inp._b = 0; end(); }; }
     });
+    const isc = $('iScribble'); if (isc) isc.onclick = async () => {
+      const strokes = await openScribble(o.params.strokes);
+      if (!strokes) return;
+      begin(); const b0 = box(o), z0 = b0.mn[2], cx = (b0.mn[0] + b0.mx[0]) / 2, cy = (b0.mn[1] + b0.mx[1]) / 2;
+      const oldNat = C.baseFor('scribble', o.params).nat, fx = o.size[0] / Math.max(0.5, oldNat[0]), fy = o.size[1] / Math.max(0.5, oldNat[1]);
+      o.params = Object.assign({}, o.params, { strokes });
+      const nat = C.baseFor('scribble', o.params).nat; o.size[0] = Math.max(0.5, nat[0] * fx); o.size[1] = Math.max(0.5, nat[1] * fy);
+      invalidate(o); const b1 = box(o); o.c[0] += cx - (b1.mn[0] + b1.mx[0]) / 2; o.c[1] += cy - (b1.mn[1] + b1.mx[1]) / 2; o.c[2] += z0 - b1.mn[2]; invalidate(o); end();
+      refreshInsp(true);
+    };
     const ig = $('iGroup'); if (ig) ig.onclick = doGroup;
     const ia = $('iAlign'); if (ia) ia.onclick = () => togglePop('popAlign', $('cAlign'));
+  }
+
+  /* ---------------- Kritzeln: Zeichenfenster ---------------- */
+  function openScribble(initial) {
+    return new Promise((resolve) => {
+      const MM = C.SCRIBBLE_MM;
+      let strokes = (initial || []).map(s => ({ t: s.t, w: s.w, pts: s.pts.slice() }));
+      let tool = 'pen', width = 4, cur = null;
+      const html = '<h2>Kritzeln</h2>' +
+        '<p class="muted">Zeichne von oben auf die Arbeitsebene. Aus deiner Zeichnung wird eine 3D-Form. 1 Kästchen = 10 mm.</p>' +
+        '<div class="scbar">' +
+          '<div class="seg sctools"><button data-t="pen" data-tip="scPen">✏️ Stift</button><button data-t="fill" data-tip="scFill">⬟ Füllen</button><button data-t="erase" data-tip="scErase">⌫ Radierer</button></div>' +
+          '<label class="scw" data-tip="scWidth">Dicke <b id="scWv">4 mm</b><input type="range" id="scW" min="1" max="12" step="0.5" value="4"></label>' +
+          '<button class="btn" id="scUndo" data-tip="scUndo">↶ Zurück</button><button class="btn" id="scClear" data-tip="scClear">Alles löschen</button>' +
+        '</div>' +
+        '<div class="scwrap"><canvas id="scBg"></canvas><canvas id="scCv"></canvas></div>' +
+        '<p class="muted" id="scInfo"></p>' +
+        '<div class="mbtns"><button class="btn" id="scNo">Abbrechen</button><button class="btn primary" id="scOk">Fertig – 3D-Form machen</button></div>';
+      SchulSettings.modal(html, (m, close) => {
+        m.classList.add('wide');
+        const bg = m.querySelector('#scBg'), cv2 = m.querySelector('#scCv'), wrap = m.querySelector('.scwrap');
+        const ctx = cv2.getContext('2d'), bctx = bg.getContext('2d');
+        let k = 4;
+        function size() {
+          const w = Math.min(520, wrap.clientWidth || 480), dpr = Math.min(2, window.devicePixelRatio || 1);
+          for (const c of [bg, cv2]) { c.style.width = w + 'px'; c.style.height = w + 'px'; c.width = Math.round(w * dpr); c.height = Math.round(w * dpr); }
+          k = cv2.width / MM;
+          wrap.style.height = w + 'px';
+          // Raster
+          bctx.fillStyle = '#ffffff'; bctx.fillRect(0, 0, bg.width, bg.height);
+          for (let v = 0; v <= MM; v += 5) {
+            bctx.strokeStyle = v % 50 === 0 ? '#7fa6c4' : v % 10 === 0 ? '#b5cde0' : '#e3edf5'; bctx.lineWidth = v % 10 === 0 ? 1.2 : 0.8;
+            bctx.beginPath(); bctx.moveTo(v * k, 0); bctx.lineTo(v * k, bg.height); bctx.moveTo(0, v * k); bctx.lineTo(bg.width, v * k); bctx.stroke();
+          }
+          bctx.fillStyle = '#7fa6c4'; bctx.font = Math.round(11 * dpr) + 'px system-ui'; bctx.fillText('10 mm', 10 * k + 3, 10 * k - 3);
+          bctx.strokeStyle = '#1f7ae0'; bctx.lineWidth = 2; bctx.beginPath(); bctx.moveTo(10 * k, 10 * k + 4); bctx.lineTo(20 * k, 10 * k + 4); bctx.stroke();
+          render();
+        }
+        function render() {
+          ctx.clearRect(0, 0, cv2.width, cv2.height);
+          C.drawStrokes(ctx, cur ? strokes.concat([cur]) : strokes, k, '#8e5bd1');
+          let mnx = Infinity, mxx = -Infinity, mny = Infinity, mxy = -Infinity;
+          for (const s of strokes) { if (s.t === 'erase') continue; const r = s.t === 'fill' ? 0 : s.w / 2; for (let i = 0; i < s.pts.length; i += 2) { mnx = Math.min(mnx, s.pts[i] - r); mxx = Math.max(mxx, s.pts[i] + r); mny = Math.min(mny, s.pts[i + 1] - r); mxy = Math.max(mxy, s.pts[i + 1] + r); } }
+          m.querySelector('#scInfo').textContent = strokes.length ? 'Grösse ungefähr ' + Math.round(mxx - mnx) + ' × ' + Math.round(mxy - mny) + ' mm. Die Höhe stellst du danach ein.' : 'Noch leer. Wähle ein Werkzeug und zeichne mit gedrückter Maustaste.';
+          m.querySelector('#scOk').disabled = !strokes.some(s => s.t !== 'erase');
+        }
+        const pos = (e) => { const r = cv2.getBoundingClientRect(); return [Math.max(0, Math.min(MM, (e.clientX - r.left) / r.width * MM)), Math.max(0, Math.min(MM, (e.clientY - r.top) / r.height * MM))]; };
+        cv2.addEventListener('pointerdown', (e) => { cv2.setPointerCapture(e.pointerId); const p = pos(e); cur = { t: tool, w: width, pts: [p[0], p[1]] }; render(); });
+        cv2.addEventListener('pointermove', (e) => {
+          if (!cur) return; const p = pos(e), n = cur.pts.length;
+          if (Math.hypot(p[0] - cur.pts[n - 2], p[1] - cur.pts[n - 1]) > 0.4) { cur.pts.push(Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10); render(); }
+        });
+        const up = () => { if (cur) { if (cur.t !== 'fill' || cur.pts.length >= 6) strokes.push(cur); cur = null; render(); } };
+        cv2.addEventListener('pointerup', up); cv2.addEventListener('pointercancel', up);
+        const tools = m.querySelectorAll('.sctools button');
+        const syncT = () => tools.forEach(b => b.setAttribute('aria-pressed', b.dataset.t === tool));
+        tools.forEach(b => b.onclick = () => { tool = b.dataset.t; syncT(); }); syncT();
+        m.querySelector('#scW').oninput = (e) => { width = +e.target.value; m.querySelector('#scWv').textContent = width.toLocaleString('de-CH') + ' mm'; };
+        m.querySelector('#scUndo').onclick = () => { strokes.pop(); render(); };
+        m.querySelector('#scClear').onclick = () => { strokes = []; render(); };
+        m.querySelector('#scNo').onclick = () => { close(); resolve(null); };
+        m.querySelector('#scOk').onclick = () => { close(); resolve(strokes); };
+        requestAnimationFrame(size);
+      });
+    });
   }
 
   /* ---------------- Popups ---------------- */
@@ -983,7 +1066,7 @@ const SchulCAD = (function () {
       box: V.box(18, 16, 18, 18, 18, '#e8483b'), cyl: V.cyl(32, 46, 14, 26, '#f28c28'), sphere: V.sphere(32, 32, 19, '#f7c948'),
       half: V.half(32, 44, 21, '#3cb371'), cone: V.cone(32, 50, 17, 38, '#3a8dde'), pyr: V.pyr(16, 30, 26, 32, '#8e5bd1'),
       roof: V.roof(16, 18, 20, 24, 20, '#e8483b'), wedge: V.wedge(14, 18, 24, 18, 22, '#f28c28'), torus: V.torus(32, 32, 16, '#f7c948'),
-      tube: V.tube(32, 48, 14, 26, '#3cb371'), star: V.star(32, 32, 22, '#f7c948'), heart: V.heart(32, 28, 16, '#e8483b'), text: V.text(4, 42, 24, '#3a8dde', 'Abc'),
+      tube: V.tube(32, 48, 14, 26, '#3cb371'), scribble: '<path d="M10 44 C 16 18, 28 18, 30 34 S 46 52, 54 20" fill="none" stroke="#8e5bd1" stroke-width="7" stroke-linecap="round"/><path d="M10 50 C 16 24, 28 24, 30 40 S 46 58, 54 26" fill="none" stroke="#5a3590" stroke-width="3" stroke-linecap="round" opacity=".5"/>', star: V.star(32, 32, 22, '#f7c948'), heart: V.heart(32, 28, 16, '#e8483b'), text: V.text(4, 42, 24, '#3a8dde', 'Abc'),
       hbox: V.box(18, 16, 18, 18, 18, '#9aa3ad', true), hcyl: V.cyl(32, 46, 14, 26, '#9aa3ad', true)
     };
     const tile = (key, kind, label, opts) => {
@@ -995,7 +1078,7 @@ const SchulCAD = (function () {
       return b;
     };
     const t = $('cTiles');
-    for (const k of ['box', 'cyl', 'sphere', 'half', 'cone', 'pyr', 'roof', 'wedge', 'torus', 'tube', 'star', 'heart', 'text']) t.appendChild(tile(k, k, C.KINDS[k].name));
+    for (const k of ['box', 'cyl', 'sphere', 'half', 'cone', 'pyr', 'roof', 'wedge', 'torus', 'tube', 'star', 'heart', 'text', 'scribble']) t.appendChild(tile(k, k, C.KINDS[k].name));
     const h = $('cHoles');
     h.appendChild(tile('hbox', 'box', 'Loch-Würfel', { hole: true }));
     h.appendChild(tile('hcyl', 'cyl', 'Loch-Zylinder', { hole: true }));

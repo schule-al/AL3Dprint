@@ -273,6 +273,16 @@ const CadCore = (function () {
       if (img[(sy * cv.width + sx) * 4 + 3] > 110) { g[y * W2 + x] = 1; if (x < minx) minx = x; if (x > maxx) maxx = x; if (y < miny) miny = y; if (y > maxy) maxy = y; }
     }
     if (maxx < 0) return boxTris();
+    const out = gridTris(g, W2, minx, maxx, miny, maxy);
+    // Pixel → Millimeter-Verhältnis: Höhe des Pixelbildes = Buchstabenhöhe, Dicke 1 Einheit
+    const t = new Float32Array(out);
+    const pxH = (maxy - miny + 1);
+    for (let i = 0; i < t.length; i += 3) { t[i] /= pxH; t[i + 1] /= pxH; t[i + 2] *= 0.25; }
+    return t;
+  }
+
+  /* Pixelbild (1 = gefüllt) → geschlossener, ausgezogener Körper (z von -0.5 bis 0.5, Einheit = Pixel) */
+  function gridTris(g, W2, minx, maxx, miny, maxy) {
     const at = (x, y) => (x >= minx && x <= maxx && y >= miny && y <= maxy) ? g[y * W2 + x] : 0;
     const out = [];
     const X = (x) => x, Y = (y) => -y; // Bildzeilen nach unten → y nach oben
@@ -323,10 +333,39 @@ const CadCore = (function () {
         } else y++;
       }
     }
-    // Pixel → Millimeter-Verhältnis: Höhe des Pixelbildes = Buchstabenhöhe, Dicke 1 Einheit
-    const t = new Float32Array(out);
-    const pxH = (maxy - miny + 1);
-    for (let i = 0; i < t.length; i += 3) { t[i] /= pxH; t[i + 1] /= pxH; t[i + 2] *= 0.25; }
+    return out;
+  }
+
+  /* Kritzeln: Striche (in mm) auf ein Pixelbild zeichnen (2 Pixel pro mm) und ausziehen */
+  const SCRIBBLE_MM = 120, SCRIBBLE_PX = 2;
+  function drawStrokes(ctx, strokes, k, color) {
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const s of strokes || []) {
+      const p = s.pts; if (!p || p.length < 2) continue;
+      ctx.globalCompositeOperation = s.t === 'erase' ? 'destination-out' : 'source-over';
+      ctx.fillStyle = ctx.strokeStyle = color || '#000';
+      ctx.beginPath(); ctx.moveTo(p[0] * k, p[1] * k);
+      for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i] * k, p[i + 1] * k);
+      if (s.t === 'fill') { ctx.closePath(); ctx.fill(); ctx.lineWidth = 0.6 * k; ctx.stroke(); }
+      else { ctx.lineWidth = s.w * k; if (p.length === 2) { ctx.lineTo(p[0] * k + 0.01, p[1] * k); } ctx.stroke(); }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  function scribbleTris(strokes) {
+    if (typeof document === 'undefined' || !strokes || !strokes.length) return boxTris();
+    const N = SCRIBBLE_MM * SCRIBBLE_PX;
+    const cv = document.createElement('canvas'); cv.width = N; cv.height = N;
+    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    drawStrokes(ctx, strokes, SCRIBBLE_PX);
+    const img = ctx.getImageData(0, 0, N, N).data;
+    const g = new Uint8Array(N * N);
+    let minx = N, maxx = -1, miny = N, maxy = -1;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      if (img[(y * N + x) * 4 + 3] > 110) { g[y * N + x] = 1; if (x < minx) minx = x; if (x > maxx) maxx = x; if (y < miny) miny = y; if (y > maxy) maxy = y; }
+    }
+    if (maxx < 0) return boxTris();
+    const t = new Float32Array(gridTris(g, N, minx, maxx, miny, maxy));
+    for (let i = 0; i < t.length; i += 3) { t[i] /= SCRIBBLE_PX; t[i + 1] /= SCRIBBLE_PX; }
     return t;
   }
 
@@ -397,6 +436,11 @@ const CadCore = (function () {
       gen: (p) => extrude(starPoly(p.points, p.inner))
     },
     heart: { name: 'Herz', size: [24, 22, 6], params: [], gen: () => extrude(heartPoly()) },
+    scribble: {
+      name: 'Kritzeln', size: [40, 40, 5],
+      params: [{ k: 'strokes', label: 'Zeichnung', type: 'drawing', def: [] }],
+      gen: (p) => scribbleTris(p.strokes)
+    },
     text: {
       name: 'Text', size: [40, 12, 4],
       params: [{ k: 'text', label: 'Text', type: 'text', def: 'Hallo', tip: 'Schreibe hier dein Wort. Höchstens 24 Zeichen.' }],
@@ -428,6 +472,7 @@ const CadCore = (function () {
     const params = Object.assign(defaults(kind), opts.params || {});
     let size = (opts.size || K.size).slice();
     if (kind === 'text') { const b = baseFor(kind, params); size = [size[1] * b.nat[0] / Math.max(1e-6, b.nat[1]), size[1], size[2]]; }
+    if (kind === 'scribble') { const b = baseFor(kind, params); size = [Math.max(0.5, b.nat[0]), Math.max(0.5, b.nat[1]), size[2]]; }
     return {
       id: newId(), kind, name: K.name, params, hole: !!opts.hole, color: opts.color || '#e8483b', slot: 1,
       size, c: [opts.x == null ? 130 : opts.x, opts.y == null ? 130 : opts.y, size[2] / 2], rot: I3()
@@ -552,7 +597,7 @@ const CadCore = (function () {
   }
 
   return {
-    KINDS, create, base, worldTris, worldBox, group, ungroup, cloneObj, serialize, deserialize, fromMesh, stlBinary,
+    KINDS, drawStrokes, SCRIBBLE_MM, create, base, worldTris, worldBox, group, ungroup, cloneObj, serialize, deserialize, fromMesh, stlBinary,
     baseFor, defaults, newId, bumpId, union, subtract, unionAll, signedVolume, bboxOf,
     m3mul, m3v, m3T, det3, rotAxis, cleanRot, I3, sub, dot, cross, len
   };

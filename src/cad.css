@@ -29,6 +29,15 @@
 .cmclear { position: absolute; left: 70px; top: 10px; }
 .tb.on { background: var(--accent-soft); border-color: var(--accent); }
 :root[data-contrast="high"] .tb.on { background: #ffff00; border-color: #000; }
+.modal.wide { width: min(640px, 100%); }
+.scbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sctools { grid-auto-columns: auto; }
+.sctools button { padding: 7px 10px; }
+.scw { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; }
+.scw input { width: 110px; }
+.scwrap { position: relative; width: 100%; max-width: 520px; margin: 0 auto; }
+.scwrap canvas { position: absolute; left: 0; top: 0; border-radius: 6px; border: 1px solid var(--line); touch-action: none; }
+#scCv { cursor: crosshair; }
 .cbusy { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); background: var(--ink); color: var(--panel); padding: 10px 16px; border-radius: 10px; font-weight: 700; }
 .clib { border-left: 1px solid var(--line); background: var(--panel); overflow-y: auto; padding: 10px; }
 .clib h3 { margin: 4px 2px 8px; font: 700 13px/1 var(--font); text-transform: uppercase; letter-spacing: .6px; color: var(--ink-2); }
