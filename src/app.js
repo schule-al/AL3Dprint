@@ -867,15 +867,15 @@
     $('toolStats').innerHTML = st.tools > 1 ? '<div class="note warn"><b>Mehrfarbig:</b> ' + st.toolGrams.map((g, k) => g > 0.005 ? '<span class="sw" style="background:' + S2.slots[k].color + '"></span> Fach ' + (k + 1) + ': ' + g.toFixed(1) + ' g' : '').filter(Boolean).join(' · ') + '<br>' + st.toolchanges + ' Farbwechsel. Zum Speichern braucht es das Passwort der Lehrperson.</div>' : '';
     const P = PROFILES[state.resultSettings.printer];
     const steps = state.resultSettings.printer === 'i7' ? [
-      'G-Code speichern und auf den USB-Stick kopieren (FAT32 oder exFAT).',
+      'G-Code speichern. Läuft AL3Dprint vom Stick, liegt die Datei schon im Ordner <b>G-Code</b>. Sonst aus dem Download-Ordner auf den Stick kopieren.',
       'Stick in den USB-Anschluss <b>links</b> am SPARKX i7 stecken. Immer nur ein Stick.',
-      'Am Bildschirm: <b>Druckdateien → USB</b> tippen und warten, bis der Stick geladen ist.',
-      'Datei wählen, Kalibrierung eingeschaltet lassen und <b>Drucken</b> tippen.'
+      'Am Bildschirm: <b>Druckdateien → USB → G-Code</b> tippen und warten, bis der Stick geladen ist.',
+      'Deine Datei wählen (Datum_Uhrzeit_Vorname_Projekt), Kalibrierung eingeschaltet lassen und <b>Drucken</b> tippen.'
     ] : [
-      'G-Code speichern und auf den USB-Stick kopieren (FAT32 oder exFAT).',
+      'G-Code speichern. Läuft AL3Dprint vom Stick, liegt die Datei schon im Ordner <b>G-Code</b>. Sonst aus dem Download-Ordner auf den Stick kopieren.',
       'Stick in den USB-Anschluss am K2 stecken.',
-      'Am Bildschirm: <b>Druckdateien → USB</b> wählen.',
-      'Datei wählen, Fach zuordnen (falls gefragt) und <b>Drucken</b> tippen.'
+      'Am Bildschirm: <b>Druckdateien → USB → G-Code</b> wählen.',
+      'Deine Datei wählen (Datum_Uhrzeit_Vorname_Projekt), Fach zuordnen (falls gefragt) und <b>Drucken</b> tippen.'
     ];
     $('usbSteps').innerHTML = steps.map(s => '<li>' + s + '</li>').join('');
     toast(st.hasSupport ? 'Fertig! Die hellgrauen Linien sind der Support. Schiebe den Regler, um durch die Schichten zu gehen.' : 'Fertig! Schiebe den Regler, um durch die Schichten zu gehen.');
@@ -1070,10 +1070,11 @@
     let thumbs = '';
     try { thumbs = thumbnails(P.thumbs); } catch (e) { thumbs = ''; }
     const text = state.result.head + '\n' + thumbs + '\n' + state.result.main;
-    const base = (state.name || 'objekt').replace(/\.[^.]+$/, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'objekt';
-    const fname = base + '_' + P.short + '_' + state.resultSettings.quality + (st.tools > 1 ? '_mehrfarbig' : '') + '.gcode';
+    if (!SchulSettings.session() && !(await SchulSettings.askWho({ cancel: true }))) return;
+    const fname = SchulSettings.fileName('gcode', P.short + (st.tools > 1 ? '-mehrfarbig' : ''));
     const r = await SchulSettings.saveFile('gcode', fname, new Blob([text], { type: 'text/plain' }));
-    toast(r.where === 'folder' ? 'Gespeichert als «' + fname + '» im Ordner «' + r.folder + '».' : 'Gespeichert als «' + fname + '». Jetzt auf den USB-Stick kopieren.');
+    toast(r.where === 'folder' ? 'Gespeichert: ' + r.folder + '/' + fname : 'Gespeichert als «' + fname + '» im Download-Ordner. Jetzt auf den USB-Stick kopieren.');
+    $('savedAs').innerHTML = 'Gespeichert: <b>' + (r.where === 'folder' ? r.folder + '/' : 'Download-Ordner/') + fname + '</b>';
     state.done.add(8); renderSteps();
   }
 
@@ -1254,6 +1255,7 @@
   // Kontrast, Einstellungen, Hilfe
   $('contrastBtn').onclick = () => SchulSettings.set({ contrast: !SchulSettings.get().contrast });
   $('settingsBtn').onclick = () => SchulSettings.openDialog();
+  $('whoBtn').onclick = async () => { const w = SchulSettings.session(); await SchulSettings.askWho({ title: 'Name und Projekt', kid: w ? w.kid : '', project: w ? w.project : '', cancel: true }); };
   window.addEventListener('schul-contrast', () => { buildBed(); buildMeshBuffer(); if (state.result) buildPathBuffer(); requestDraw(); });
   Tips.attach(document.body);
   SchulSettings.applyContrast();

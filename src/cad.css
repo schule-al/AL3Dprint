@@ -1,5 +1,6 @@
 /* ===== Kopfzeilen-Knöpfe ===== */
 .hdrbtn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-weight: 600; font-size: 13px; }
+.hdrbtn.who { background: var(--accent-soft); border-color: var(--accent); }
 .hdrbtn[aria-pressed="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
 
 /* ===== CAD ===== */

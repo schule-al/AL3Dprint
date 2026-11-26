@@ -179,6 +179,7 @@ const Tips = (function () {
     // Allgemein
     contrast: ['Kontrast', 'Schaltet starke Farben und grössere Schrift ein. Das hilft, wenn man nicht so gut sieht.',
       '<rect x="30" y="20" width="60" height="60" fill="#eee"/><text x="60" y="58" text-anchor="middle" font-size="22" fill="#999">Aa</text>' + V.then() + '<rect x="120" y="20" width="60" height="60" fill="#000"/><text x="150" y="60" text-anchor="middle" font-size="28" font-weight="700" fill="#ff0">Aa</text>'],
+    who: ['Name und Projekt', 'Zeigt, wer gerade arbeitet und wie das Projekt heisst. Beides steht in jedem Dateinamen. Klicke hier, um es zu ändern.', '<rect x="20" y="28" width="160" height="40" rx="6" fill="#fff" stroke="#4a5868"/><text x="100" y="53" text-anchor="middle" font-size="11" font-family="system-ui" fill="#2b3440">2026-11-26_1430_Lea_Rakete.gcode</text>'],
     settings: ['Einstellungen', 'Speicherorte, Kontrast und Bereich für Lehrpersonen.', '<circle cx="100" cy="48" r="22" fill="none" stroke="#4a5868" stroke-width="10" stroke-dasharray="9 5"/><circle cx="100" cy="48" r="9" fill="#4a5868"/>']
   };
 

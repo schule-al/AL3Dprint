@@ -2,6 +2,17 @@
 
 Alle wichtigen Änderungen an AL3Dprint. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [0.4.0] – 2026-11-26
+### Hinzugefügt
+- **Startfenster «Wer arbeitet?»:** Vorname und Projektname sind Pflicht, bevor es losgeht. Auf einem geteilten Computer kann man am letzten Projekt weiterarbeiten oder neu beginnen.
+- **Knopf «Name und Projekt»** oben rechts, um beides später zu ändern.
+- **Speichern direkt auf den Stick:** Einmal pro Computer den Ordner wählen, in dem AL3Dprint.html liegt. Danach landen Dateien automatisch in den Unterordnern **STL**, **G-Code** und **Projekte**. Ohne gewählten Ordner oder in Browsern ohne diese Möglichkeit wie bisher im Download-Ordner.
+- **Dateinamen mit Datum und Namen:** `Datum_Uhrzeit_Vorname_Projekt`, z. B. `2026-11-26_1430_Lea_Schluesselanhaenger_K2.gcode`. Umlaute werden umgeschrieben, damit die Drucker die Namen sicher anzeigen.
+- Nach dem Speichern zeigt der Slicer, wo die Datei liegt; die USB-Anleitung verweist auf den Ordner G-Code.
+
+### Geändert
+- Einstellungen: statt zwei getrennten Ordnern (Projekte, G-Code) ein Ordner auf dem Stick mit festen Unterordnern.
+
 ## [0.3.1] – 2026-11-26
 ### Geändert
 - App heisst jetzt **AL3Dprint** (vorher «Schul-Slicer»): Titel, Logo, G-Code- und STL-Kopfzeilen, Name der Einstellungsdatei (`al3dprint-einstellungen.json`).
@@ -53,4 +64,5 @@ Alle wichtigen Änderungen an AL3Dprint. Format nach [Keep a Changelog](https://
 - Schichtvorschau, Druckzeit- und Filamentschätzung, Vorschaubild für den Druckerbildschirm
 - G-Code mit Start-/End-Befehlen aus den offiziellen Creality-Profilen; Korrektur des i7-Start-G-Codes (Düse fuhr ins Bett)
 
+[0.4.0]: https://github.com/mrprimeminister6/AL3Dprint/releases/tag/v0.4.0
 [0.3.1]: https://github.com/mrprimeminister6/AL3Dprint/releases/tag/v0.3.1

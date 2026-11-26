@@ -6,13 +6,22 @@ Kindgerechte 3D-Druck-App für die Schule: **CAD-Software** zum Konstruieren und
 - **Kein Konto, keine Cloud, keine Netzwerkverbindung zum Drucker**: Datenschutzfreundlich, alles bleibt auf dem Schulcomputer
 - Der fertige G-Code kommt per **USB-Stick** zum Drucker
 
-> **Status:** Version 0.3.1, im Browser getestet, **noch nicht auf den echten Druckern geprüft**. Bitte vor dem Einsatz in der Klasse einen Probedruck pro Drucker machen (siehe [Lehrpersonen-Anleitung](docs/LEHRPERSONEN.md)).
+> **Status:** Version 0.4.0, im Browser getestet, **noch nicht auf den echten Druckern geprüft**. Bitte vor dem Einsatz in der Klasse einen Probedruck pro Drucker machen (siehe [Lehrpersonen-Anleitung](docs/LEHRPERSONEN.md)).
 
 ## Schnellstart
 
-1. [`dist/AL3Dprint.html`](dist/AL3Dprint.html) herunterladen und auf den Schulcomputer kopieren.
+1. [`dist/AL3Dprint.html`](dist/AL3Dprint.html) herunterladen und auf einen USB-Stick (oder den Schulcomputer) kopieren.
 2. Doppelklick: Die Datei öffnet sich im Browser.
-3. Fertig. Es braucht keine Installation.
+3. Die Kinder geben zuerst ihren Vornamen und den Projektnamen ein.
+4. Einmal pro Computer unter Einstellungen den Ordner wählen, in dem AL3Dprint.html liegt. Dann speichert die App automatisch so:
+
+```
+USB-Stick/
+  AL3Dprint.html
+  STL/        2026-11-26_1430_Lea_Rakete.stl
+  G-Code/     2026-11-26_1435_Lea_Rakete_K2.gcode
+  Projekte/   2026-11-26_1432_Lea_Rakete.schulcad
+```
 
 ## Was die App kann
 
@@ -37,7 +46,9 @@ Kindgerechte 3D-Druck-App für die Schule: **CAD-Software** zum Konstruieren und
 
 ### Für alle
 - **Kontrast-Knopf:** Schwarz-Weiss, kräftige Rahmen, grössere Schrift
-- **Einstellungen:** feste Speicherorte (z. B. direkt der USB-Stick, nur Chrome/Edge), Einstellungsdatei zum Übertragen auf andere Computer
+- **Name und Projekt** zu Beginn, beides steht in jedem Dateinamen (mit Datum und Uhrzeit)
+- **Speichern auf den Stick** in die Ordner STL, G-Code und Projekte neben der HTML-Datei (Chrome/Edge)
+- **Einstellungen:** Stick-Ordner, Einstellungsdatei zum Übertragen auf andere Computer
 - **Mehrfarbiger Druck (CFS, bis 4 Farben):** nur nach Freischaltung durch eine Lehrperson. Kinder sehen den Hinweis schon beim Planen. Ein mehrfarbiger G-Code lässt sich nur mit dem Passwort der Lehrperson speichern.
 
 ## Für Lehrpersonen

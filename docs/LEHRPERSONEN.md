@@ -1,12 +1,17 @@
 # AL3Dprint – Anleitung für Lehrpersonen
 
 ## Einrichten
-1. `dist/AL3Dprint.html` auf jeden Schulcomputer kopieren (z. B. auf den Desktop).
-2. Mit **Chrome oder Edge** öffnen. Andere Browser gehen auch, können aber keine festen Speicherorte.
-3. **Einstellungen** (Zahnrad oben rechts):
-   - Ordner für Projekte und Ordner für G-Code wählen (z. B. direkt den USB-Stick)
-   - Einstellungen als **Einstellungsdatei** speichern und auf den anderen Computern laden
-   - Die Ordner muss man auf jedem Computer einmal neu wählen. Das verlangt der Browser.
+1. `dist/AL3Dprint.html` auf den USB-Stick kopieren (oder auf jeden Schulcomputer).
+2. Mit **Chrome oder Edge** öffnen. Andere Browser gehen auch, speichern aber immer in den Download-Ordner.
+3. **Einstellungen** (Zahnrad oben rechts) → «Ordner wählen» → den Ordner wählen, in dem `AL3Dprint.html` liegt (beim Stick meist das oberste Verzeichnis). Die App legt darin die Ordner **STL**, **G-Code** und **Projekte** an.
+4. Das muss man **auf jedem Computer einmal** machen. Der Browser darf aus Sicherheitsgründen nicht selbst herausfinden, wo die HTML-Datei liegt. Bei jedem Start fragt er zudem einmal nach der Erlaubnis («Zulassen» klicken).
+5. Bekommt der Stick an einem Computer einen anderen Laufwerksbuchstaben, meldet die App «Stick nicht gefunden» und speichert in den Download-Ordner. Dann den Ordner in den Einstellungen neu wählen.
+6. Einstellungen als **Einstellungsdatei** speichern und auf den anderen Computern laden.
+
+## Name und Projekt
+- Beim Start fragt AL3Dprint jedes Kind nach **Vorname** und **Projektname**. Ohne beides geht es nicht weiter.
+- Jede gespeicherte Datei heisst `Datum_Uhrzeit_Vorname_Projekt`, beim G-Code zusätzlich mit Drucker, z. B. `2026-11-26_1435_Lea_Rakete_K2.gcode`. Durch die Uhrzeit wird nichts überschrieben.
+- Auf geteilten Computern bietet das Startfenster an, am letzten Projekt weiterzuarbeiten. Sonst beginnt das Kind mit einer leeren Arbeitsebene.
 
 ## Passwort
 - Standard-Passwort: **`Filament-2026`**
@@ -48,5 +53,5 @@ Start- und End-G-Code stammen aus den offiziellen Creality-Profilen (via OrcaSli
 
 ## Druck per USB-Stick
 - Stick: FAT32 oder exFAT, USB 2.0 oder neuer.
-- **K2:** Stick einstecken → Bildschirm: Druckdateien → USB → Datei → Drucken.
-- **SPARKX i7:** Stick in den Anschluss **links** (nur ein Stick gleichzeitig) → Druckdateien → USB → Datei → Drucken.
+- **K2:** Stick einstecken → Bildschirm: Druckdateien → USB → G-Code → Datei → Drucken.
+- **SPARKX i7:** Stick in den Anschluss **links** (nur ein Stick gleichzeitig) → Druckdateien → USB → G-Code → Datei → Drucken.

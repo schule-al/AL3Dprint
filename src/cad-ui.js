@@ -37,7 +37,7 @@ const SchulCAD = (function () {
     clearTimeout(saveT);
     saveT = setTimeout(() => { try { localStorage.setItem('schulcad-autosave', JSON.stringify(projectData())); } catch (e) { /* kein Platz */ } }, 400);
   }
-  function projectData() { return { type: 'schulcad', version: 1, name: st.name, grid: st.grid, objs: st.objs.map(C.serialize) }; }
+  function projectData() { const w = SchulSettings.session(); return { type: 'schulcad', version: 1, name: st.name, kid: w ? w.kid : '', grid: st.grid, objs: st.objs.map(C.serialize) }; }
   function loadProject(d) {
     if (!d || d.type !== 'schulcad') throw new Error('kein Projekt');
     st.objs = (d.objs || []).map(C.deserialize); st.name = d.name || 'Mein Projekt'; st.grid = d.grid || 1;
@@ -584,8 +584,10 @@ const SchulCAD = (function () {
   function fileBase() { return (st.name || 'projekt').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'projekt'; }
   async function exportSTL() {
     const s = checkExport(); if (!s) return;
-    const r = await SchulSettings.saveFile('projects', fileBase() + '.stl', new Blob([C.stlBinary(allTris(s))], { type: 'model/stl' }));
-    toast(r.where === 'folder' ? 'STL gespeichert im Ordner «' + r.folder + '».' : 'STL heruntergeladen.');
+    if (!(await ensureWho())) return;
+    const fn = SchulSettings.fileName('stl');
+    const r = await SchulSettings.saveFile('stl', fn, new Blob([C.stlBinary(allTris(s))], { type: 'model/stl' }));
+    toast(r.where === 'folder' ? 'Gespeichert: ' + r.folder + '/' + fn : 'STL heruntergeladen als «' + fn + '».');
   }
   async function sendToSlicer() {
     const s = checkExport(); if (!s) return;
@@ -597,8 +599,10 @@ const SchulCAD = (function () {
     if (window.SchulSlicer) SchulSlicer.loadFromCad(parts, st.name || 'CAD-Projekt');
   }
   async function saveProject() {
-    const r = await SchulSettings.saveFile('projects', fileBase() + '.schulcad', JSON.stringify(projectData()), 'application/json');
-    toast(r.where === 'folder' ? 'Gespeichert im Ordner «' + r.folder + '».' : 'Projekt heruntergeladen.');
+    if (!(await ensureWho())) return;
+    const fn = SchulSettings.fileName('schulcad');
+    const r = await SchulSettings.saveFile('projects', fn, JSON.stringify(projectData()), 'application/json');
+    toast(r.where === 'folder' ? 'Gespeichert: ' + r.folder + '/' + fn : 'Projekt heruntergeladen als «' + fn + '».');
   }
   async function openProject() {
     const f = await SchulSettings.openFile('projects', ['.schulcad', '.json', '.stl', '.obj']); if (!f) return;
@@ -639,9 +643,26 @@ const SchulCAD = (function () {
     }
     return new Float32Array(out);
   }
-  function newProject() {
+  async function newProject() {
     if (st.objs.length && !confirm('Neues Projekt beginnen? Speichere vorher, wenn du dein Projekt behalten willst.')) return;
-    begin(); st.objs = []; st.sel.clear(); end(); st.name = 'Mein Projekt'; $('cName').value = st.name; home();
+    const w = SchulSettings.session();
+    const r = await SchulSettings.askWho({ title: 'Neues Projekt', kid: w ? w.kid : '', cancel: true });
+    if (!r) return;
+    begin(); st.objs = []; st.sel.clear(); end(); home();
+  }
+  /* Name und Projekt müssen vor dem Speichern bekannt sein */
+  async function ensureWho() {
+    if (SchulSettings.session()) return true;
+    return !!(await SchulSettings.askWho({ cancel: true }));
+  }
+  function applySession(w) { if (!w) return; st.name = w.project; $('cName').value = w.project; autosave(); }
+  /* Start: Wer arbeitet? */
+  async function startWho() {
+    let last = null;
+    if (st.objs.length) { try { const d = JSON.parse(localStorage.getItem('schulcad-autosave') || 'null'); if (d) last = { name: d.name, kid: d.kid }; } catch (e) { /* egal */ } }
+    if (SchulSettings.session()) { applySession(SchulSettings.session()); return; }
+    const r = await SchulSettings.askWho({ lastProject: last });
+    if (r && !r.cont) { st.objs = []; st.sel.clear(); st.hist = []; st.fut = []; meshAll(); refresh(); home(); }
   }
 
   /* ---------------- Ansicht ---------------- */
@@ -867,7 +888,8 @@ const SchulCAD = (function () {
     $('popAlign').querySelectorAll('[data-al]').forEach(b => b.onclick = () => { const [a, w] = b.dataset.al.split(':'); align(+a, w); });
     $('popMirror').querySelectorAll('[data-mi]').forEach(b => b.onclick = () => mirror(+b.dataset.mi));
     $('cGrid').onchange = () => { st.grid = +$('cGrid').value; autosave(); };
-    $('cName').onchange = () => { st.name = $('cName').value.trim() || 'Mein Projekt'; autosave(); };
+    $('cName').onchange = () => { const v = $('cName').value.trim(); if (!v) { $('cName').value = st.name; return; } st.name = v; SchulSettings.setProject(v); autosave(); };
+    SchulSettings.onSession(applySession);
     new ResizeObserver(resize).observe($('cStage'));
     window.addEventListener('schul-contrast', () => { refreshInsp(true); draw(); });
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
@@ -875,7 +897,9 @@ const SchulCAD = (function () {
     // letztes Projekt wiederherstellen
     try { const raw = localStorage.getItem('schulcad-autosave'); if (raw) { loadProject(JSON.parse(raw)); } } catch (e) { /* leer starten */ }
     refresh(); resize();
+    SchulSettings.updateWhoChip();
+    setTimeout(startWho, 50);
   }
   init();
-  return { onShow: () => { resize(); draw(); }, state: st, addShape, doGroup, sel, select: (ids) => { st.sel = new Set(ids); refresh(); }, sendToSlicer, dropDown, setHole, rotate };
+  return { ensureWho, onShow: () => { resize(); draw(); }, state: st, addShape, doGroup, sel, select: (ids) => { st.sel = new Set(ids); refresh(); }, sendToSlicer, dropDown, setHole, rotate };
 })();
