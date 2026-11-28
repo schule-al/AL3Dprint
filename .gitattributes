@@ -1,0 +1,3 @@
+* text=auto eol=lf
+*.png binary
+dist/AL3Dprint.html linguist-generated=true

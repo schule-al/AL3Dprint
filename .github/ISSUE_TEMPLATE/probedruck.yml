@@ -1,0 +1,58 @@
+name: Probedruck-Rückmeldung
+description: Wie hat ein Druck mit AL3Dprint auf dem echten Drucker geklappt?
+title: "[Probedruck] "
+labels: ["probedruck"]
+body:
+  - type: dropdown
+    id: drucker
+    attributes:
+      label: Drucker
+      options:
+        - Creality K2
+        - Creality SPARKX i7
+    validations:
+      required: true
+  - type: dropdown
+    id: objekt
+    attributes:
+      label: Objekt
+      options:
+        - Würfel 20 mm (Beispiel)
+        - Brücke (Beispiel)
+        - Pilz (Beispiel)
+        - Überhang-Test (Beispiel)
+        - Buchstabe T (Beispiel)
+        - Eigenes Objekt
+    validations:
+      required: true
+  - type: input
+    id: einstellungen
+    attributes:
+      label: Gewählte Einstellungen
+      placeholder: z. B. Normal · 20 % · Gitter · Support «Rote Stellen» · Haftrand aus
+  - type: dropdown
+    id: ergebnis
+    attributes:
+      label: Ergebnis
+      options:
+        - Gut gedruckt
+        - Gedruckt, aber mit Mängeln
+        - Abgebrochen / misslungen
+    validations:
+      required: true
+  - type: checkboxes
+    id: punkte
+    attributes:
+      label: Was ist aufgefallen?
+      options:
+        - label: Erste Schicht haftet schlecht
+        - label: Stützen lassen sich schwer entfernen
+        - label: Stützen sind umgefallen oder zu schwach
+        - label: Düse kratzt am Bett / falsche Höhe
+        - label: Farbwechsel (CFS) hat nicht geklappt
+        - label: Druckzeit stimmt stark nicht mit der Anzeige überein
+  - type: textarea
+    id: details
+    attributes:
+      label: Details und Fotos
+      description: Fotos vom gedruckten Objekt helfen sehr (bitte ohne Kinder im Bild).

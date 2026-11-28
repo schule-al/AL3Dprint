@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Anleitung für Lehrpersonen
+    url: https://github.com/mrprimeminister6/AL3Dprint/blob/main/docs/LEHRPERSONEN.md
+    about: Einrichten, Passwort, Mehrfarbendruck, Druck per USB-Stick.

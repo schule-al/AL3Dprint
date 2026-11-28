@@ -1,0 +1,51 @@
+name: Fehler melden
+description: Etwas funktioniert nicht wie erwartet.
+title: "[Fehler] "
+labels: ["fehler"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für die Meldung! Bitte **keine Namen oder Fotos von Kindern** hochladen.
+  - type: dropdown
+    id: bereich
+    attributes:
+      label: Bereich
+      options:
+        - CAD-Software
+        - Slicer
+        - G-Code / Drucker
+        - Einstellungen / Lehrpersonen-Bereich
+        - Anderes
+    validations:
+      required: true
+  - type: textarea
+    id: was
+    attributes:
+      label: Was ist passiert?
+      description: Was hast du gemacht, was hast du erwartet, was ist stattdessen passiert?
+    validations:
+      required: true
+  - type: textarea
+    id: schritte
+    attributes:
+      label: So kann man es nachmachen
+      placeholder: |
+        1. Beispiel «Brücke» laden
+        2. Drucker K2 wählen
+        3. ...
+  - type: input
+    id: browser
+    attributes:
+      label: Browser und Betriebssystem
+      placeholder: z. B. Chrome 131 auf Windows 11
+  - type: input
+    id: version
+    attributes:
+      label: AL3Dprint-Version
+      description: Steht in der Kopfzeile jedes G-Codes, z. B. «AL3Dprint 0.7.0».
+  - type: textarea
+    id: dateien
+    attributes:
+      label: Dateien oder Bilder
+      description: Bildschirmfoto, STL, .schulcad oder G-Code hier hineinziehen (optional).

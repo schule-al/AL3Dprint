@@ -3,6 +3,9 @@
 Alle wichtigen Änderungen an AL3Dprint. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [0.7.0] – 2026-11-26
+### Projekt
+- Bereit zum Veröffentlichen: MIT-Lizenz, Hinweise zu fremden Inhalten, Datenschutz-Seite, Anleitung zum Mitmachen, Vorlagen für Fehler, Ideen und Probedruck-Rückmeldungen, automatische Tests auf GitHub, Bildschirmfotos im README.
+
 ### Geändert (CAD-Software)
 - **Kritzeln funktioniert jetzt wie «Scribble» in Tinkercad:** Die Zeichnung öffnet sich als eigener, grosser Zeichenbereich statt als kleines Fenster.
   - Werkzeugleiste unten: **Zurück**, **Vor**, **Zeichnen**, **Radieren**, **Form zeichnen** (Umriss wird gefüllt), **Form radieren** (alles innerhalb des Umrisses wird weggeschnitten, z. B. für ein Loch), **Dicke** (1–15 mm), **Einpassen** (Taste F), **Alles löschen**.
