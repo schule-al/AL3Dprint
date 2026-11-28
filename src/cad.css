@@ -14,7 +14,7 @@
 .tb:disabled { opacity: .35; cursor: not-allowed; }
 .tb.send { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); min-width: 96px; }
 .tb.sq { min-width: 0; padding: 6px; }
-.cname { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: var(--panel-2); width: 170px; font-weight: 600; }
+.cname { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: var(--panel-2); width: 140px; min-width: 90px; flex-shrink: 1; font-weight: 600; }
 .cmulti { background: color-mix(in srgb, var(--warn) 18%, var(--panel)); border-bottom: 1px solid color-mix(in srgb, var(--warn) 50%, var(--line)); padding: 6px 16px; font-size: 13px; font-weight: 600; }
 .cmain { display: grid; grid-template-columns: 1fr 208px; min-height: 0; }
 .cstage { position: relative; min-height: 0; overflow: hidden; }
@@ -142,3 +142,8 @@
   .chint { display: none; }
   .hdrbtn span { display: none; }
 }
+
+.tb.scribble { color: #6b3fb0; }
+.tb.scribble svg { stroke: #8e5bd1; }
+:root[data-contrast="high"] .tb.scribble, :root[data-contrast="high"] .tb.scribble svg { color: inherit; stroke: currentColor; }
+.scsize:empty { display: none; }

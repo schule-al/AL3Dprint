@@ -2,6 +2,10 @@
 
 Alle wichtigen Änderungen an AL3Dprint. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [0.7.1] – 2026-11-28
+### Geändert (CAD-Software)
+- **Kritzeln ist leichter zu finden:** eigener Knopf «Kritzeln» in der Werkzeugleiste oben. In der Formen-Liste steht «Kritzeln» jetzt gleich in der zweiten Reihe (neben «Text»), damit man auf Laptops nicht nach unten scrollen muss.
+
 ## [0.7.0] – 2026-11-26
 ### Geändert (CAD-Software)
 - **Kritzeln funktioniert jetzt wie «Scribble» in Tinkercad:** Die Zeichnung öffnet sich als eigener, grosser Zeichenbereich statt als kleines Fenster.
@@ -92,6 +96,7 @@ Alle wichtigen Änderungen an AL3Dprint. Format nach [Keep a Changelog](https://
 - Schichtvorschau, Druckzeit- und Filamentschätzung, Vorschaubild für den Druckerbildschirm
 - G-Code mit Start-/End-Befehlen aus den offiziellen Creality-Profilen; Korrektur des i7-Start-G-Codes (Düse fuhr ins Bett)
 
+[0.7.1]: https://github.com/mrprimeminister6/AL3Dprint/releases/tag/v0.7.1
 [0.7.0]: https://github.com/mrprimeminister6/AL3Dprint/releases/tag/v0.7.0
 [0.6.0]: https://github.com/mrprimeminister6/AL3Dprint/releases/tag/v0.6.0
 [0.5.0]: https://github.com/mrprimeminister6/AL3Dprint/releases/tag/v0.5.0

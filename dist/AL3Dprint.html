@@ -205,7 +205,7 @@ details.teacher pre { font: 11px/1.4 var(--mono); background: var(--panel); bord
 .tb:disabled { opacity: .35; cursor: not-allowed; }
 .tb.send { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); min-width: 96px; }
 .tb.sq { min-width: 0; padding: 6px; }
-.cname { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: var(--panel-2); width: 170px; font-weight: 600; }
+.cname { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: var(--panel-2); width: 140px; min-width: 90px; flex-shrink: 1; font-weight: 600; }
 .cmulti { background: color-mix(in srgb, var(--warn) 18%, var(--panel)); border-bottom: 1px solid color-mix(in srgb, var(--warn) 50%, var(--line)); padding: 6px 16px; font-size: 13px; font-weight: 600; }
 .cmain { display: grid; grid-template-columns: 1fr 208px; min-height: 0; }
 .cstage { position: relative; min-height: 0; overflow: hidden; }
@@ -334,6 +334,11 @@ details.teacher pre { font: 11px/1.4 var(--mono); background: var(--panel); bord
   .hdrbtn span { display: none; }
 }
 
+.tb.scribble { color: #6b3fb0; }
+.tb.scribble svg { stroke: #8e5bd1; }
+:root[data-contrast="high"] .tb.scribble, :root[data-contrast="high"] .tb.scribble svg { color: inherit; stroke: currentColor; }
+.scsize:empty { display: none; }
+
 </style>
 </head>
 <body>
@@ -363,6 +368,7 @@ details.teacher pre { font: 11px/1.4 var(--mono); background: var(--panel); bord
       <div class="tgroup"><button class="tb" id="cGroup" data-tip="group"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="10" height="10" rx="1"/><circle cx="15" cy="15" r="6"/></svg><span>Gruppieren</span></button><button class="tb" id="cUngroup" data-tip="ungroup"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="1"/><circle cx="17" cy="17" r="5"/><path d="M13 7h3M7 13v3" stroke-dasharray="2 2"/></svg><span>Lösen</span></button></div>
       <div class="tgroup"><button class="tb" id="cAlign" data-tip="align"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v18"/><rect x="7" y="5" width="12" height="4" rx="1"/><rect x="7" y="15" width="7" height="4" rx="1"/></svg><span>Ausrichten</span></button><button class="tb" id="cMirror" data-tip="mirror"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18" stroke-dasharray="2 2"/><path d="M9 6 3 18h6zM15 6l6 12h-6z"/></svg><span>Spiegeln</span></button><button class="tb" id="cDrop" data-tip="drop"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10M8 9l4 4 4-4"/><path d="M3 20h18"/></svg><span>Ablegen</span></button></div>
       <div class="tgroup"><button class="tb" id="cMagnet" data-tip="magnet" aria-pressed="true"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v8a6 6 0 0 0 12 0V3"/><path d="M6 3h4v8a2 2 0 0 0 4 0V3h4"/><path d="M6 7h4M14 7h4"/></svg><span>Magnet</span></button><button class="tb" id="cMeasure" data-tip="measure" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="20" height="8" rx="1" transform="rotate(-30 12 12)"/><path d="M8 9.5l1 1.7M11 7.8l1 1.7M14 6l1 1.7"/></svg><span>Messen</span></button><button class="tb" id="cDims" data-tip="dims" aria-pressed="true"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M3 17v6M21 17v6"/><rect x="6" y="4" width="12" height="10"/></svg><span>Masse</span></button><button class="tb" id="cCoin" data-tip="coin" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5 12 8"/></svg><span>Münze</span></button></div>
+      <div class="tgroup"><button class="tb scribble" id="cScribble" data-tip="lib_scribble"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-8 5-10 7-6s3 6 5 1 3-7 6-6"/></svg><span>Kritzeln</span></button></div>
       <div class="tspacer"></div>
       <input class="cname" id="cName" value="Mein Projekt" data-tip="name" aria-label="Projektname">
       <div class="tgroup"><button class="tb" id="cStl" data-tip="stl"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><span>STL</span></button><button class="tb send" id="cSend" data-tip="send"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h16M4 14h16M4 10h10"/><path d="m16 5 4 4-4 4"/></svg><span>An den Slicer</span></button></div>
@@ -1757,7 +1763,7 @@ function writeGcode(layerPaths, layers, P, Q, S, info, progress) {
 
   const head = [
     '; HEADER_BLOCK_START',
-    '; generated by Creality_Print V7.0.1 (AL3Dprint 0.7.0)',
+    '; generated by Creality_Print V7.0.1 (AL3Dprint 0.7.1)',
     '; estimated printing time (normal mode): ' + timeStr,
     '; total layer number: ' + L,
     '; filament used [mm]: ' + eTotal.toFixed(2),
@@ -5697,7 +5703,7 @@ const SchulCAD = (function () {
       return b;
     };
     const t = $('cTiles');
-    for (const k of ['box', 'cyl', 'sphere', 'half', 'cone', 'pyr', 'roof', 'wedge', 'torus', 'tube', 'star', 'heart', 'text', 'scribble']) t.appendChild(tile(k, k, C.KINDS[k].name));
+    for (const k of ['box', 'cyl', 'text', 'scribble', 'sphere', 'half', 'cone', 'pyr', 'roof', 'wedge', 'torus', 'tube', 'star', 'heart']) t.appendChild(tile(k, k, C.KINDS[k].name));
     const h = $('cHoles');
     h.appendChild(tile('hbox', 'box', 'Loch-Würfel', { hole: true }));
     h.appendChild(tile('hcyl', 'cyl', 'Loch-Zylinder', { hole: true }));
@@ -5765,6 +5771,7 @@ const SchulCAD = (function () {
     const tog = (id, key, msgOn, msgOff) => { const b = $(id); const sync = () => { b.classList.toggle('on', st[key]); b.setAttribute('aria-pressed', st[key]); }; sync(); b.onclick = () => { st[key] = !st[key]; sync(); toast(st[key] ? msgOn : msgOff); draw(); }; };
     tog('cMagnet', 'magnet', 'Magnet an: Formen rasten an Kanten ein und setzen sich auf andere Formen.', 'Magnet aus: Formen bewegen sich frei im Raster.');
     tog('cDims', 'dims', 'Masse werden angezeigt.', 'Masse ausgeblendet.');
+    $('cScribble').onclick = () => { Tips.hide(); addShape('scribble'); };
     tog('cCoin', 'coin', 'Zum Vergleich liegt ein 1-Franken-Stück neben deinem Objekt. Es wird nicht gedruckt.', 'Münze ausgeblendet.');
     on('cMeasure', () => setMeasure(!measureMode));
     on('cMeasureClear', () => { st.measures = []; setMeasure(false); toast('Messungen gelöscht.'); });

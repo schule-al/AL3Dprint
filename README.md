@@ -6,7 +6,7 @@ Kindgerechte 3D-Druck-App für die Schule: **CAD-Software** zum Konstruieren und
 - **Kein Konto, keine Cloud, keine Netzwerkverbindung zum Drucker**: Datenschutzfreundlich, alles bleibt auf dem Schulcomputer
 - Der fertige G-Code kommt per **USB-Stick** zum Drucker
 
-> **Status:** Version 0.7.0, im Browser getestet, **noch nicht auf den echten Druckern geprüft**. Bitte vor dem Einsatz in der Klasse einen Probedruck pro Drucker machen (siehe [Lehrpersonen-Anleitung](docs/LEHRPERSONEN.md)).
+> **Status:** Version 0.7.1, im Browser getestet, **noch nicht auf den echten Druckern geprüft**. Bitte vor dem Einsatz in der Klasse einen Probedruck pro Drucker machen (siehe [Lehrpersonen-Anleitung](docs/LEHRPERSONEN.md)).
 
 ## Schnellstart
 

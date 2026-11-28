@@ -1188,7 +1188,7 @@ const SchulCAD = (function () {
       return b;
     };
     const t = $('cTiles');
-    for (const k of ['box', 'cyl', 'sphere', 'half', 'cone', 'pyr', 'roof', 'wedge', 'torus', 'tube', 'star', 'heart', 'text', 'scribble']) t.appendChild(tile(k, k, C.KINDS[k].name));
+    for (const k of ['box', 'cyl', 'text', 'scribble', 'sphere', 'half', 'cone', 'pyr', 'roof', 'wedge', 'torus', 'tube', 'star', 'heart']) t.appendChild(tile(k, k, C.KINDS[k].name));
     const h = $('cHoles');
     h.appendChild(tile('hbox', 'box', 'Loch-Würfel', { hole: true }));
     h.appendChild(tile('hcyl', 'cyl', 'Loch-Zylinder', { hole: true }));
@@ -1256,6 +1256,7 @@ const SchulCAD = (function () {
     const tog = (id, key, msgOn, msgOff) => { const b = $(id); const sync = () => { b.classList.toggle('on', st[key]); b.setAttribute('aria-pressed', st[key]); }; sync(); b.onclick = () => { st[key] = !st[key]; sync(); toast(st[key] ? msgOn : msgOff); draw(); }; };
     tog('cMagnet', 'magnet', 'Magnet an: Formen rasten an Kanten ein und setzen sich auf andere Formen.', 'Magnet aus: Formen bewegen sich frei im Raster.');
     tog('cDims', 'dims', 'Masse werden angezeigt.', 'Masse ausgeblendet.');
+    $('cScribble').onclick = () => { Tips.hide(); addShape('scribble'); };
     tog('cCoin', 'coin', 'Zum Vergleich liegt ein 1-Franken-Stück neben deinem Objekt. Es wird nicht gedruckt.', 'Münze ausgeblendet.');
     on('cMeasure', () => setMeasure(!measureMode));
     on('cMeasureClear', () => { st.measures = []; setMeasure(false); toast('Messungen gelöscht.'); });
