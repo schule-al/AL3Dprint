@@ -96,3 +96,7 @@ Keine externen Bibliotheken, keine Abhängigkeiten. Nach jeder Änderung in `src
 - CSG-Verfahren nach Evan Wallace (csg.js)
 
 Änderungen: siehe [CHANGELOG.md](CHANGELOG.md).
+
+## Lizenz
+
+Frei nutzbar für Schulen: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de). Nutzen, weitergeben und verändern ist erlaubt, solange der Name genannt wird, nichts verkauft wird und Änderungen unter derselben Lizenz weitergegeben werden. Details in [LICENSE](LICENSE).
