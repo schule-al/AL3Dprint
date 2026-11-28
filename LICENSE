@@ -1,30 +1,33 @@
 AL3Dprint
-Copyright (c) 2026 Nic, Schulhaus Altstetterstrasse, Zürich
+Entwickelt am Schulhaus Altstetterstrasse, Zürich
+https://github.com/mrprimeminister6/AL3Dprint
 
-Lizenz: Creative Commons Namensnennung – Nicht kommerziell – Weitergabe unter
-gleichen Bedingungen 4.0 International (CC BY-NC-SA 4.0)
-Kurzfassung:   https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de
-Lizenztext:    https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.de
+Lizenz: Creative Commons Namensnennung – Nicht kommerziell 4.0 International
+(CC BY-NC 4.0)
 
-Frei nutzbar für Schulen.
+Kurz gesagt: frei nutzbar für Schulen.
 
-Du darfst das Programm
-- kostenlos nutzen, kopieren und weitergeben, z.B. an Schulen, Lehrpersonen,
-  Schülerinnen und Schüler,
-- verändern und darauf aufbauen.
+Ihr dürft
+  - das Programm kostenlos nutzen, im Unterricht und überall sonst,
+  - es kopieren und weitergeben,
+  - es verändern und weiterentwickeln.
 
-Bedingungen:
-- Namensnennung: «AL3Dprint – Nic, Schulhaus Altstetterstrasse, Zürich» und ein Link
-  zu dieser Lizenz müssen erhalten bleiben.
-- Nicht kommerziell: Das Programm und veränderte Fassungen dürfen nicht
-  verkauft oder für kommerzielle Zwecke genutzt werden. Der Einsatz im
-  Unterricht, auch an Privatschulen, gilt als nicht kommerziell.
-- Weitergabe unter gleichen Bedingungen: Veränderte Fassungen müssen unter
-  derselben Lizenz weitergegeben werden.
+Bedingungen
+  - Namensnennung: Gebt an, woher das Programm stammt
+    («Entwickelt am Schulhaus Altstetterstrasse, Zürich», mit Link oben).
+  - Nicht kommerziell: Das Programm und veränderte Versionen dürfen nicht
+    verkauft oder für kommerzielle Zwecke verwendet werden.
 
-Verbindlich ist der vollständige Lizenztext unter dem Link oben.
-Das Programm wird ohne Gewähr bereitgestellt.
+Ausgenommen: Name und Logo des Schulhauses Altstetterstrasse. Wer das
+Programm weiterverwendet, ersetzt sie durch eigenes Branding.
 
 Fremde Bestandteile behalten ihre eigenen Lizenzen, insbesondere:
-- CSG-Verfahren nach csg.js von Evan Wallace (MIT-Lizenz)
-- G-Code-Abschnitte aus den Creality-Profilen von OrcaSlicer (AGPL-3.0)
+  - CSG-Verfahren nach csg.js von Evan Wallace (MIT-Lizenz)
+  - G-Code-Abschnitte aus den Creality-Profilen von OrcaSlicer (AGPL-3.0)
+
+Das Programm wird ohne Gewähr zur Verfügung gestellt.
+
+Vollständiger Lizenztext:
+https://creativecommons.org/licenses/by-nc/4.0/legalcode.de
+Zusammenfassung:
+https://creativecommons.org/licenses/by-nc/4.0/deed.de

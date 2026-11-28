@@ -99,4 +99,4 @@ Keine externen Bibliotheken, keine Abhängigkeiten. Nach jeder Änderung in `src
 
 ## Lizenz
 
-Frei nutzbar für Schulen: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de). Nutzen, weitergeben und verändern ist erlaubt, solange der Name genannt wird, nichts verkauft wird und Änderungen unter derselben Lizenz weitergegeben werden. Details in [LICENSE](LICENSE).
+**Frei nutzbar für Schulen:** [CC BY-NC 4.0](LICENSE). Nutzen, weitergeben und anpassen ist erlaubt, wenn die Herkunft genannt wird und das Programm nicht kommerziell verwendet wird. Name und Logo des Schulhauses Altstetterstrasse sind davon ausgenommen.
