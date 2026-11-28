@@ -21,11 +21,21 @@ Alles ist vorbereitet. Diese Schritte macht die Projektleitung selbst, wenn es l
    Nach 1–2 Minuten läuft die App unter https://mrprimeminister6.github.io/AL3Dprint/
 
 4. **Release veröffentlichen** (Download für Schulen)
-   *Releases* → Entwurf **«AL3Dprint 0.7.0»** öffnen → *Edit* → bei *Attach binaries* die Datei `dist/AL3Dprint.html` hineinziehen → *Publish release*.
-   Damit entsteht auch das Tag `v0.7.0`, und die Links im CHANGELOG funktionieren.
+   Startseite des Repos → rechts *Releases* → *Create a new release* (bzw. *Draft a new release*):
+   - *Choose a tag*: `v0.7.0` eintippen → «Create new tag: v0.7.0 on publish», Ziel `main`
+   - *Release title*: `AL3Dprint 0.7.0`
+   - *Description*: den ganzen Text aus [`docs/releases/v0.7.0.md`](releases/v0.7.0.md) hineinkopieren (dort oben rechts auf «Raw» klicken, alles markieren, kopieren)
+   - Bei *Attach binaries* die Datei `dist/AL3Dprint.html` hineinziehen
+   - *Set as the latest release* angehakt lassen → *Publish release*
 
-5. **Website-Link eintragen**
-   Startseite des Repos → Zahnrad neben *About* → *Website*: «Use your GitHub Pages website» anhaken → *Save changes*.
+   Damit entsteht das Tag `v0.7.0`, und die Links im CHANGELOG funktionieren.
+
+5. **Beschreibung, Website und Themen eintragen**
+   Startseite des Repos → Zahnrad neben *About*:
+   - *Description*: `Kindgerechte 3D-Druck-App für die Schule: CAD-Software und Slicer in einer HTML-Datei, offline, für Creality K2 und SPARKX i7.`
+   - *Website*: «Use your GitHub Pages website» anhaken
+   - *Topics*: `3d-printing` `slicer` `cad` `education` `school` `creality` `offline-first` `gcode` `german`
+   - *Save changes*
 
 ## Danach kurz prüfen
 
