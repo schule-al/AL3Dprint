@@ -23,6 +23,14 @@ USB-Stick/
   Projekte/   2026-11-26_1432_Lea_Rakete.schulcad
 ```
 
+## Online öffnen (GitHub Pages)
+
+Sobald GitHub Pages eingeschaltet ist, läuft die App direkt im Browser unter:
+
+**https://mrprimeminister6.github.io/AL3Dprint/**
+
+Einschalten: im Repo auf *Settings → Pages*, bei *Source* «Deploy from a branch» wählen, Branch `main` und Ordner `/ (root)`, dann *Save*. Die Seite `index.html` im Hauptordner leitet direkt zur App weiter. Die Datei `.nojekyll` sorgt dafür, dass GitHub die Dateien unverändert ausliefert.
+
 ## Was die App kann
 
 ### 1 · CAD-Software (an Tinkercad angelehnt)
