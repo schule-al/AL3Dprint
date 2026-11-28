@@ -1,5 +1,10 @@
 # AL3Dprint
 
+[![Tests](https://github.com/mrprimeminister6/AL3Dprint/actions/workflows/tests.yml/badge.svg)](https://github.com/mrprimeminister6/AL3Dprint/actions/workflows/tests.yml)
+[![Version](https://img.shields.io/badge/Version-0.7.0-c47f17)](CHANGELOG.md)
+[![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-blue)](LICENSE)
+![Offline](https://img.shields.io/badge/l%C3%A4uft-offline-2e8b57)
+
 Kindgerechte 3D-Druck-App für die Schule: **CAD-Software** zum Konstruieren und **Slicer** zum Vorbereiten des Drucks in einer einzigen HTML-Datei. Gemacht für die Creality-Drucker **K2** und **SPARKX i7**.
 
 - Läuft komplett **offline** im Browser (Chrome oder Edge empfohlen)
@@ -8,9 +13,22 @@ Kindgerechte 3D-Druck-App für die Schule: **CAD-Software** zum Konstruieren und
 
 > **Status:** Version 0.7.0, im Browser getestet, **noch nicht auf den echten Druckern geprüft**. Bitte vor dem Einsatz in der Klasse einen Probedruck pro Drucker machen (siehe [Lehrpersonen-Anleitung](docs/LEHRPERSONEN.md)).
 
+![CAD-Software von AL3Dprint mit Würfel, Zylinder-Loch, Stern und Herz](docs/bilder/cad-software.png)
+
+<table>
+<tr>
+<td><img src="docs/bilder/slicer-ueberhang-check.png" alt="Slicer: Überhang-Check färbt die Unterseite eines Pilzes rot"></td>
+<td><img src="docs/bilder/slicer-schichten.png" alt="Slicer: Schichtvorschau mit Support"></td>
+</tr>
+<tr>
+<td align="center"><sub>Überhang-Check: Wo hängt das Objekt in der Luft?</sub></td>
+<td align="center"><sub>Schichten ansehen und Stützen kontrollieren</sub></td>
+</tr>
+</table>
+
 ## Schnellstart
 
-1. [`dist/AL3Dprint.html`](dist/AL3Dprint.html) herunterladen und auf einen USB-Stick (oder den Schulcomputer) kopieren.
+1. Die neueste [`AL3Dprint.html` unter *Releases*](https://github.com/mrprimeminister6/AL3Dprint/releases/latest) herunterladen (oder [`dist/AL3Dprint.html`](dist/AL3Dprint.html)) und auf einen USB-Stick (oder den Schulcomputer) kopieren.
 2. Doppelklick: Die Datei öffnet sich im Browser.
 3. Die Kinder geben zuerst ihren Vornamen und den Projektnamen ein.
 4. Einmal pro Computer unter Einstellungen den Ordner wählen, in dem AL3Dprint.html liegt. Dann speichert die App automatisch so:
@@ -23,13 +41,11 @@ USB-Stick/
   Projekte/   2026-11-26_1432_Lea_Rakete.schulcad
 ```
 
-## Online öffnen (GitHub Pages)
-
-Sobald GitHub Pages eingeschaltet ist, läuft die App direkt im Browser unter:
+## Online ausprobieren
 
 **https://mrprimeminister6.github.io/AL3Dprint/**
 
-Einschalten: im Repo auf *Settings → Pages*, bei *Source* «Deploy from a branch» wählen, Branch `main` und Ordner `/ (root)`, dann *Save*. Die Seite `index.html` im Hauptordner leitet direkt zur App weiter. Die Datei `.nojekyll` sorgt dafür, dass GitHub die Dateien unverändert ausliefert.
+Die App wird einmal von GitHub geladen und läuft danach ganz im Browser. Für den Unterricht ist die Datei auf dem USB-Stick empfohlen, weil dann gar keine Internetverbindung nötig ist (siehe [Datenschutz](docs/DATENSCHUTZ.md)).
 
 ## Was die App kann
 
@@ -62,7 +78,8 @@ Einschalten: im Repo auf *Settings → Pages*, bei *Source* «Deploy from a bran
 - **Mehrfarbiger Druck (CFS, bis 4 Farben):** nur nach Freischaltung durch eine Lehrperson. Kinder sehen den Hinweis schon beim Planen. Ein mehrfarbiger G-Code lässt sich nur mit dem Passwort der Lehrperson speichern.
 
 ## Für Lehrpersonen
-Siehe [docs/LEHRPERSONEN.md](docs/LEHRPERSONEN.md): Passwort, Freischaltung Mehrfarbendruck, feste Druckeinstellungen, Probedruck, bekannte Grenzen.
+- [Anleitung für Lehrpersonen](docs/LEHRPERSONEN.md): Einrichten, Passwort, Mehrfarbendruck, feste Druckeinstellungen, Probedruck, Druck per USB-Stick
+- [Datenschutz](docs/DATENSCHUTZ.md): Welche Daten die App verarbeitet und wo sie bleiben
 
 ## Entwicklung
 
@@ -80,6 +97,8 @@ src/            Quelldateien
 build.py        baut dist/AL3Dprint.html
 tests/run.js    Schnelltests (Engine, Support, Füllmuster, CSG, Mehrfarbig)
 dist/           fertige Einzeldatei
+docs/           Anleitungen, Datenschutz, Bilder, Release-Notizen
+.github/        automatische Tests, Vorlagen für Issues und Pull Requests
 ```
 
 ```bash
@@ -89,10 +108,16 @@ node tests/run.js     # Tests ausführen
 
 Keine externen Bibliotheken, keine Abhängigkeiten. Nach jeder Änderung in `src/` neu bauen und `dist/AL3Dprint.html` mit einchecken.
 
+## Mitmachen und Rückmeldungen
+Fehler, Ideen und vor allem **Rückmeldungen zu Probedrucken** auf K2 und SPARKX i7 sind sehr willkommen: [Issue erstellen](https://github.com/mrprimeminister6/AL3Dprint/issues/new/choose). Wer am Code mitarbeiten möchte, findet alles Nötige in [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Quellen
 - Start-, End- und Farbwechsel-G-Code: offizielle Creality-Profile in [OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer/tree/main/resources/profiles/Creality/machine)
 - Korrektur SPARKX i7 Start-G-Code: [OrcaSlicer Issue #15201](https://github.com/OrcaSlicer/OrcaSlicer/issues/15201)
 - USB-Druck SPARKX i7: [Creality Wiki](https://wiki.creality.com/en/sparkx/i7/usb-drive-printing)
 - CSG-Verfahren nach Evan Wallace (csg.js)
 
-Änderungen: siehe [CHANGELOG.md](CHANGELOG.md).
+Details: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Änderungen: [CHANGELOG.md](CHANGELOG.md).
+
+## Lizenz
+[MIT](LICENSE). AL3Dprint ist ein unabhängiges Schulprojekt und steht in keiner Verbindung zu Creality oder Autodesk.

@@ -1,0 +1,16 @@
+name: Idee / Wunsch
+description: Eine neue Funktion oder Verbesserung für den Unterricht vorschlagen.
+title: "[Idee] "
+labels: ["idee"]
+body:
+  - type: textarea
+    id: idee
+    attributes:
+      label: Was wünschst du dir?
+    validations:
+      required: true
+  - type: textarea
+    id: unterricht
+    attributes:
+      label: Wofür im Unterricht?
+      description: Welche Klasse, welche Aufgabe, welches Problem würde das lösen?
