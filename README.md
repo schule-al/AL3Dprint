@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/mrprimeminister6/AL3Dprint/actions/workflows/tests.yml/badge.svg)](https://github.com/mrprimeminister6/AL3Dprint/actions/workflows/tests.yml)
 [![Version](https://img.shields.io/badge/Version-0.7.0-c47f17)](CHANGELOG.md)
-[![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-blue)](LICENSE)
+[![Lizenz: frei für Schulen](https://img.shields.io/badge/Lizenz-frei%20f%C3%BCr%20Schulen-blue)](LICENSE.md)
 ![Offline](https://img.shields.io/badge/l%C3%A4uft-offline-2e8b57)
 
 Kindgerechte 3D-Druck-App für die Schule: **CAD-Software** zum Konstruieren und **Slicer** zum Vorbereiten des Drucks in einer einzigen HTML-Datei. Gemacht für die Creality-Drucker **K2** und **SPARKX i7**.
@@ -120,4 +120,11 @@ Fehler, Ideen und vor allem **Rückmeldungen zu Probedrucken** auf K2 und SPARKX
 Details: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Änderungen: [CHANGELOG.md](CHANGELOG.md).
 
 ## Lizenz
-[MIT](LICENSE). AL3Dprint ist ein unabhängiges Schulprojekt und steht in keiner Verbindung zu Creality oder Autodesk.
+**Frei nutzbar für Schulen.** AL3Dprint steht unter der [PolyForm Noncommercial License 1.0.0](LICENSE.md):
+
+- ✅ **Schulen und andere Bildungseinrichtungen** dürfen die App kostenlos nutzen, kopieren, an andere Schulen weitergeben und anpassen, auch öffentliche Schulen und Verwaltungen.
+- ✅ Auch **private, nicht-kommerzielle Nutzung** (z. B. zu Hause, Hobby, Forschung) ist erlaubt.
+- ❌ **Kommerzielle Nutzung** ist nicht erlaubt, z. B. die App verkaufen oder in ein kostenpflichtiges Produkt oder einen bezahlten Kurs einbauen. Wer das möchte, fragt bitte nach.
+- Beim Weitergeben müssen der Lizenztext (oder der Link darauf) und die Zeile «Required Notice» mitgegeben werden.
+
+Rechtlich verbindlich ist nur der englische Lizenztext in [LICENSE.md](LICENSE.md). AL3Dprint ist ein unabhängiges Schulprojekt und steht in keiner Verbindung zu Creality oder Autodesk.

@@ -31,6 +31,10 @@ node tests/run.js     # Schnelltests
 - Neue Funktionen in [CHANGELOG.md](CHANGELOG.md) unter «Unveröffentlicht» eintragen.
 - Versionen nach [Semantic Versioning](https://semver.org/lang/de/). Die Versionsnummer steht in `src/engine.js` (G-Code-Kopfzeile) und in `CHANGELOG.md`.
 
+## Lizenz von Beiträgen
+
+Mit einem Beitrag (Pull Request) erklärst du dich einverstanden, dass er unter derselben Lizenz wie AL3Dprint steht ([LICENSE.md](LICENSE.md), frei für Schulen) und dass die Projektleitung die Lizenz des Projekts später ändern darf.
+
 ## Neue Version veröffentlichen
 
 Siehe [docs/VEROEFFENTLICHEN.md](docs/VEROEFFENTLICHEN.md).

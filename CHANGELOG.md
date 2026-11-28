@@ -4,7 +4,7 @@ Alle wichtigen Änderungen an AL3Dprint. Format nach [Keep a Changelog](https://
 
 ## [0.7.0] – 2026-11-26
 ### Projekt
-- Bereit zum Veröffentlichen: MIT-Lizenz, Hinweise zu fremden Inhalten, Datenschutz-Seite, Anleitung zum Mitmachen, Vorlagen für Fehler, Ideen und Probedruck-Rückmeldungen, automatische Tests auf GitHub, Bildschirmfotos im README.
+- Bereit zum Veröffentlichen: Lizenz «frei für Schulen» (PolyForm Noncommercial 1.0.0), Hinweise zu fremden Inhalten, Datenschutz-Seite, Anleitung zum Mitmachen, Vorlagen für Fehler, Ideen und Probedruck-Rückmeldungen, automatische Tests auf GitHub, Bildschirmfotos im README.
 
 ### Geändert (CAD-Software)
 - **Kritzeln funktioniert jetzt wie «Scribble» in Tinkercad:** Die Zeichnung öffnet sich als eigener, grosser Zeichenbereich statt als kleines Fenster.

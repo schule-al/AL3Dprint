@@ -4,8 +4,8 @@ Alles ist vorbereitet. Diese Schritte macht die Projektleitung selbst, wenn es l
 
 ## Vorher (einmalig)
 
-- [ ] **Lizenz prüfen:** Vorgeschlagen ist die [MIT-Lizenz](../LICENSE) (alle dürfen die App frei nutzen, verändern und weitergeben, solange der Lizenztext dabei bleibt). Wer etwas anderes möchte, ersetzt `LICENSE` vor dem Veröffentlichen.
-- [ ] **Name im Copyright** in `LICENSE` prüfen («Nic und Mitwirkende von AL3Dprint»).
+- [x] **Lizenz:** frei nutzbar für Schulen = [PolyForm Noncommercial 1.0.0](../LICENSE.md). Schulen, Bildungseinrichtungen und private Nutzung erlaubt, kommerzielle Nutzung nicht. (Hinweis: Damit gilt AL3Dprint nicht als «Open Source» im engen Sinn, sondern als «Source Available». Für Schulen macht das keinen Unterschied.)
+- [ ] **Name im Copyright** in der ersten Zeile von `LICENSE.md` prüfen («Nic und Mitwirkende von AL3Dprint»).
 - [ ] Optional: **Probedruck** auf K2 und SPARKX i7 (siehe [LEHRPERSONEN.md](LEHRPERSONEN.md)). Ohne Probedruck bleibt der Hinweis «noch nicht auf den echten Druckern geprüft» im README stehen.
 
 ## Veröffentlichen
