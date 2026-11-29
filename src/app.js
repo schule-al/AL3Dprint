@@ -1092,11 +1092,12 @@
     $('layerLbl').textContent = 'Schicht ' + i + ' von ' + state.result.stats.layers + ' · ' + z.toFixed(2) + ' mm';
   }
   let playT = null;
+  const ICON_PLAY = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l13 8-13 8z"/></svg>', ICON_PAUSE = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h3v16H7zM14 4h3v16h-3z"/></svg>';
   function togglePlay() {
-    if (playT) { clearInterval(playT); playT = null; $('play').textContent = '▶'; return; }
+    if (playT) { clearInterval(playT); playT = null; $('play').innerHTML = ICON_PLAY; return; }
     const el = $('layer');
     if (+el.value >= +el.max) el.value = 1;
-    $('play').textContent = '❚❚';
+    $('play').innerHTML = ICON_PAUSE;
     playT = setInterval(() => {
       if (+el.value >= +el.max || state.view !== 'layers') { togglePlay(); return; }
       el.value = +el.value + Math.max(1, Math.round(+el.max / 150));

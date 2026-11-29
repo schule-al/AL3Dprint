@@ -911,7 +911,7 @@ const SchulCAD = (function () {
     if (!multi && o.kind !== 'group' && o.kind !== 'mesh' && C.KINDS[o.kind].params.length) {
       h += '<div class="ilab" data-tip="params">Form anpassen</div>';
       for (const p of C.KINDS[o.kind].params) {
-        if (p.type === 'drawing') h += '<button class="btn" id="iScribble" data-tip="scEdit">✎ Zeichnung bearbeiten</button>';
+        if (p.type === 'drawing') h += '<button class="btn" id="iScribble" data-tip="scEdit"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M13.5 6.5l4 4"/></svg>Zeichnung bearbeiten</button>';
         else if (p.type === 'text') h += '<label class="iparam">' + p.label + '<input type="text" maxlength="24" data-p="' + p.k + '" value="' + esc(String(o.params[p.k])) + '"></label>';
         else h += '<label class="iparam" title="' + esc(p.tip) + '">' + p.label + ' <b data-pv="' + p.k + '">' + fmtP(o.params[p.k], p) + '</b><input type="range" min="' + p.min + '" max="' + p.max + '" step="' + p.step + '" data-p="' + p.k + '" value="' + o.params[p.k] + '"></label>';
       }
