@@ -3,13 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AL3Dprint</title>
-<meta http-equiv="refresh" content="0; url=dist/AL3Dprint.html">
-<link rel="canonical" href="dist/AL3Dprint.html">
-<script>location.replace("dist/AL3Dprint.html" + location.search + location.hash);</script>
-<style>body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;color:#333}a{color:#0a66c2}</style>
+<title>AL3Dprint – Konstruieren und 3D-Druck vorbereiten</title>
+<meta name="description" content="Kindgerechte 3D-Druck-App: konstruieren wie in Tinkercad und den Druck vorbereiten, in einer App. Läuft offline im Browser, ohne Konto.">
+<meta property="og:title" content="AL3Dprint">
+<meta property="og:description" content="Kindgerechte 3D-Druck-App: konstruieren wie in Tinkercad und den Druck vorbereiten, in einer App. Läuft offline im Browser, ohne Konto.">
+<meta property="og:image" content="https://mrprimeminister6.github.io/AL3Dprint/docs/bilder/konstruieren.png">
+<style>
+:root{--bg:#f6f5f2;--band:#ffffff;--ink:#1b2433;--soft:#5c6577;--line:#e2ded6;--a1:#c8861f;--a2:#a86c12;--btnfg:#1a1307;--card:#ffffff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3,.btn,.mark{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:700;letter-spacing:-.01em}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--a1);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.band{background:var(--band);border-bottom:2px solid var(--line);padding:56px 0 60px}
+.mark{font-size:clamp(42px,7vw,76px);line-height:1;margin:0 0 16px}
+.mark span{color:var(--a1)}
+.lead{font-size:20px;color:var(--soft);margin:0 0 28px;max-width:36em}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;font-size:19px;text-decoration:none;border-radius:10px;padding:13px 24px;border:2px solid transparent}
+.btn.primary{background:var(--a1);color:var(--btnfg)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--soft)}
+.meta{margin:18px 0 0;font-size:15px;color:var(--soft)}
+main{padding:64px 0 24px}
+main h2{font-size:32px;margin:0 0 8px}
+.intro{color:var(--soft);margin:0 0 44px;max-width:40em}
+.feat{display:grid;grid-template-columns:5fr 7fr;gap:40px;align-items:center;margin-bottom:64px}
+.feat.rev{grid-template-columns:7fr 5fr}.feat.rev .txt{order:2}
+.feat h3{font-size:26px;margin:0 0 10px;color:var(--a2)}
+.feat p{margin:0 0 10px}
+.feat ul{margin:0;padding-left:1.2em;color:var(--soft)}
+.shot{margin:0;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.shot img{display:block;width:100%;height:auto;border-radius:8px}
+.box{border-top:2px solid var(--line);padding:48px 0 56px}
+.box h2{font-size:28px;margin:0 0 22px}
+.box dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:24px 36px;margin:0}
+.box dt{font-weight:700}
+.box dd{margin:2px 0 0;color:var(--soft)}
+.box p{max-width:44em;color:var(--soft);margin:0 0 10px}
+footer{border-top:2px solid var(--line);padding:26px 0 40px;color:var(--soft);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
+@media (max-width:760px){.feat,.feat.rev{grid-template-columns:1fr;gap:18px}.feat.rev .txt{order:0}.band{padding:40px 0 44px}}
+</style>
 </head>
 <body>
-<p>AL3Dprint wird geöffnet … Falls nichts passiert: <a href="dist/AL3Dprint.html">hier klicken</a>.</p>
+<header class="band">
+ <div class="wrap">
+  <h1 class="mark">AL<span>3Dprint</span></h1>
+  <p class="lead">Konstruieren wie in Tinkercad und den Druck vorbereiten, in einer einzigen App. Für die Creality-Drucker K2 und SPARKX i7. Läuft offline im Browser, ohne Konto.</p>
+  <div class="actions">
+   <a class="btn primary" href="dist/AL3Dprint.html">App öffnen</a>
+   <a class="btn ghost" href="dist/AL3Dprint.html" download="AL3Dprint.html">Herunterladen</a>
+  </div>
+  <p class="meta"><span id="ver">Alpha-Version</span> · für Chrome und Edge · <a href="https://github.com/mrprimeminister6/AL3Dprint/blob/main/CHANGELOG.md">Was ist neu?</a></p>
+ </div>
+</header>
+<main class="wrap">
+ <h2>Vom eigenen Entwurf zum fertigen Druck</h2>
+ <p class="intro">Zuerst wird konstruiert, dann führt der Slicer in acht Schritten bis zum G-Code. Der kommt per USB-Stick zum Drucker.</p>
+  <article class="feat">
+   <div class="txt">
+    <h3>1 · Konstruieren</h3>
+    <p>Formen auf die Arbeitsebene ziehen, verschieben, vergrössern und zusammensetzen. Löcher werden beim Gruppieren ausgeschnitten.</p>
+    <ul><li>Formen, Text und Kritzeln</li><li>Grössen immer sichtbar, 1-Franken-Stück zum Vergleich</li><li>Projekte speichern, STL exportieren</li></ul>
+   </div>
+   <figure class="shot"><img src="docs/bilder/konstruieren.png" alt="CAD-Ansicht: Kugel, Zylinder, Würfel, Kegel und Ring auf der Arbeitsebene, rechts die Formen" width="1366" height="768" loading="lazy"></figure>
+  </article>
+  <article class="feat rev">
+   <div class="txt">
+    <h3>2 · Druck vorbereiten</h3>
+    <p>Der Slicer führt Schritt für Schritt: Drucker wählen, Lage und Grösse, Überhänge prüfen, Einstellungen, Slicen, Stützen kontrollieren.</p>
+    <ul><li>Für Creality K2 und SPARKX i7</li><li>Nichts ist vorgewählt: die Kinder entscheiden selbst</li><li>G-Code mit USB-Anleitung pro Drucker</li></ul>
+   </div>
+   <figure class="shot"><img src="docs/bilder/slicer.png" alt="Slicer-Ansicht: ein Würfel auf dem Druckbett, links die Schritte bis zum G-Code" width="1366" height="768" loading="lazy"></figure>
+  </article>
+</main>
+<section class="box"><div class="wrap"><h2>Gut zu wissen</h2><dl><div><dt>Browser</dt><dd>Am besten Chrome oder Edge. Andere Browser speichern immer in den Download-Ordner.</dd></div><div><dt>USB-Stick</dt><dd>Die App speichert STL, G-Code und Projekte in Ordnern neben der HTML-Datei auf dem Stick.</dd></div><div><dt>Dateinamen</dt><dd>Name und Projekt stehen in jedem Dateinamen, mit Datum und Uhrzeit. So geht nichts verloren.</dd></div><div><dt>Probedruck</dt><dd>Noch nicht auf den echten Druckern geprüft: vor dem Einsatz einen Probedruck pro Drucker machen.</dd></div></dl></div></section>
+
+<footer><div class="wrap"><span>Entwickelt mit Claude am Schulhaus Altstetterstrasse, Zürich</span><span>Frei nutzbar für Schulen (<a href="https://github.com/mrprimeminister6/AL3Dprint/blob/main/LICENSE">Lizenz CC BY-NC 4.0</a>) · <a href="https://github.com/mrprimeminister6/AL3Dprint">Code auf GitHub</a></span></div></footer>
+<script>
+// Versionsnummer aus CHANGELOG.md lesen, damit diese Seite nie von Hand angepasst werden muss
+fetch('CHANGELOG.md').then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/^##\s+\[?(\d+\.\d+(?:\.\d+)?)(?:-(alpha|beta))?/mi);if(m)document.getElementById('ver').textContent=(m[2]?m[2][0].toUpperCase()+m[2].slice(1)+' ':'Version ')+m[1]}).catch(()=>{});
+</script>
 </body>
 </html>
