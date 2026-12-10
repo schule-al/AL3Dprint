@@ -1,5 +1,7 @@
 # AL3Dprint
 
+![Titelbild](docs/bilder/titelbild.jpg)
+
 Kindgerechte 3D-Druck-App für die Schule: **CAD-Software** zum Konstruieren und **Slicer** zum Vorbereiten des Drucks in einer einzigen HTML-Datei. Gemacht für die Creality-Drucker **K2** und **SPARKX i7**.
 
 - Läuft komplett **offline** im Browser (Chrome oder Edge empfohlen)
