@@ -100,10 +100,10 @@ Alle wichtigen Änderungen an AL3Dprint. Format nach [Keep a Changelog](https://
 - Schichtvorschau, Druckzeit- und Filamentschätzung, Vorschaubild für den Druckerbildschirm
 - G-Code mit Start-/End-Befehlen aus den offiziellen Creality-Profilen; Korrektur des i7-Start-G-Codes (Düse fuhr ins Bett)
 
-[0.7.2]: https://github.com/mrprimeminister6/AL3Dprint/releases/tag/v0.7.2
-[0.7.1]: https://github.com/mrprimeminister6/AL3Dprint/releases/tag/v0.7.1
-[0.7.0]: https://github.com/mrprimeminister6/AL3Dprint/releases/tag/v0.7.0
-[0.6.0]: https://github.com/mrprimeminister6/AL3Dprint/releases/tag/v0.6.0
-[0.5.0]: https://github.com/mrprimeminister6/AL3Dprint/releases/tag/v0.5.0
-[0.4.0]: https://github.com/mrprimeminister6/AL3Dprint/releases/tag/v0.4.0
-[0.3.1]: https://github.com/mrprimeminister6/AL3Dprint/releases/tag/v0.3.1
+[0.7.2]: https://github.com/schule-al/AL3Dprint/releases/tag/v0.7.2
+[0.7.1]: https://github.com/schule-al/AL3Dprint/releases/tag/v0.7.1
+[0.7.0]: https://github.com/schule-al/AL3Dprint/releases/tag/v0.7.0
+[0.6.0]: https://github.com/schule-al/AL3Dprint/releases/tag/v0.6.0
+[0.5.0]: https://github.com/schule-al/AL3Dprint/releases/tag/v0.5.0
+[0.4.0]: https://github.com/schule-al/AL3Dprint/releases/tag/v0.4.0
+[0.3.1]: https://github.com/schule-al/AL3Dprint/releases/tag/v0.3.1

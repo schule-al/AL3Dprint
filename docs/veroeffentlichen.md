@@ -16,4 +16,4 @@ Stand: 10.12.2026. Alles ist vorbereitet; veröffentlicht wird erst nach Nics En
 ## Wenn wir veröffentlichen (ca. 5 Minuten)
 1. GitHub: **Settings → General → Danger Zone → Change visibility → Make public**.
 2. **Settings → Pages**: *Source* «Deploy from a branch», Branch `main`, Ordner `/ (root)`, *Save*.
-3. 1–2 Minuten warten, dann https://mrprimeminister6.github.io/AL3Dprint/ öffnen und testen.
+3. 1–2 Minuten warten, dann https://schule-al.github.io/AL3Dprint/ öffnen und testen.

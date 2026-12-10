@@ -7,7 +7,7 @@
 <meta name="description" content="Kindgerechte 3D-Druck-App: konstruieren wie in Tinkercad und den Druck vorbereiten, in einer App. Läuft offline im Browser, ohne Konto.">
 <meta property="og:title" content="AL3Dprint">
 <meta property="og:description" content="Kindgerechte 3D-Druck-App: konstruieren wie in Tinkercad und den Druck vorbereiten, in einer App. Läuft offline im Browser, ohne Konto.">
-<meta property="og:image" content="https://mrprimeminister6.github.io/AL3Dprint/docs/bilder/konstruieren.png">
+<meta property="og:image" content="https://schule-al.github.io/AL3Dprint/docs/bilder/konstruieren.png">
 <style>
 :root{--bg:#f6f5f2;--band:#ffffff;--ink:#1b2433;--soft:#5c6577;--line:#e2ded6;--a1:#c8861f;--a2:#a86c12;--btnfg:#1a1307;--card:#ffffff}
 *{box-sizing:border-box}
@@ -57,7 +57,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
    <a class="btn primary" href="dist/AL3Dprint.html">App öffnen</a>
    <a class="btn ghost" href="dist/AL3Dprint.html" download="AL3Dprint.html">Herunterladen</a>
   </div>
-  <p class="meta"><span id="ver">Alpha-Version</span> · für Chrome und Edge · <a href="https://github.com/mrprimeminister6/AL3Dprint/blob/main/CHANGELOG.md">Was ist neu?</a></p>
+  <p class="meta"><span id="ver">Alpha-Version</span> · für Chrome und Edge · <a href="https://github.com/schule-al/AL3Dprint/blob/main/CHANGELOG.md">Was ist neu?</a></p>
  </div>
 </header>
 <main class="wrap">
@@ -82,7 +82,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
 </main>
 <section class="box"><div class="wrap"><h2>Gut zu wissen</h2><dl><div><dt>Browser</dt><dd>Am besten Chrome oder Edge. Andere Browser speichern immer in den Download-Ordner.</dd></div><div><dt>USB-Stick</dt><dd>Die App speichert STL, G-Code und Projekte in Ordnern neben der HTML-Datei auf dem Stick.</dd></div><div><dt>Dateinamen</dt><dd>Name und Projekt stehen in jedem Dateinamen, mit Datum und Uhrzeit. So geht nichts verloren.</dd></div><div><dt>Probedruck</dt><dd>Noch nicht auf den echten Druckern geprüft: vor dem Einsatz einen Probedruck pro Drucker machen.</dd></div></dl></div></section>
 
-<footer><div class="wrap"><span>Entwickelt mit Claude am Schulhaus Altstetterstrasse, Zürich</span><span>Frei nutzbar für Schulen (<a href="https://github.com/mrprimeminister6/AL3Dprint/blob/main/LICENSE">Lizenz CC BY-NC 4.0</a>) · <a href="https://github.com/mrprimeminister6/AL3Dprint">Code auf GitHub</a></span></div></footer>
+<footer><div class="wrap"><span>Entwickelt mit Claude am Schulhaus Altstetterstrasse, Zürich</span><span>Frei nutzbar für Schulen (<a href="https://github.com/schule-al/AL3Dprint/blob/main/LICENSE">Lizenz CC BY-NC 4.0</a>) · <a href="https://github.com/schule-al/AL3Dprint">Code auf GitHub</a></span></div></footer>
 <script>
 // Versionsnummer aus CHANGELOG.md lesen, damit diese Seite nie von Hand angepasst werden muss
 fetch('CHANGELOG.md').then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/^##\s+\[?(\d+\.\d+(?:\.\d+)?)(?:-(alpha|beta))?/mi);if(m)document.getElementById('ver').textContent=(m[2]?m[2][0].toUpperCase()+m[2].slice(1)+' ':'Version ')+m[1]}).catch(()=>{});
